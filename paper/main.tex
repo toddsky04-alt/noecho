@@ -1,0 +1,453 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,columnsep=0.25in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds}
+\usepackage{balance}
+\usepackage{hyperref}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas},
+  pdfauthor={NoEcho Research}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\definecolor{neGreen}{HTML}{009E73}
+\definecolor{neBlue}{HTML}{0072B2}
+\definecolor{neOrange}{HTML}{D55E00}
+\definecolor{neSlate}{HTML}{334155}
+
+\title{\textbf{NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas}}
+
+% Replace with your real name, affiliation, and email before arXiv submission
+\author{
+  \texttt{toddsky04-alt} \quad (NoEcho Research)\thanks{Source code, reproducible evaluation harness, and arXiv artifacts: \url{https://github.com/toddsky04-alt/noecho}.}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous LLM coding agents execute long multi-turn feedback loops interleaving code edits, file inspections, version-control diffs, and test executions. While prior context-efficiency approaches either compress individual tool outputs \emph{statelessly} or mutate historical conversation turns to bound context growth, we prove that both paradigms suffer fundamental structural limitations. Stateless compressors fail to alter the asymptotic $\Theta(b N^2 / k)$ \emph{quadratic echo amplification} of unchanged diagnostics across $T$ turns (and $\Theta(b N^3 / k^2)$ cumulative attention load), whereas history-mutating proxies invalidate commercial Key-Value (KV) prompt caches, causing strictly negative cost ROI under aggressive cache-read discounts.
+
+We present \textsc{NoEcho}, a zero-dependency, strictly append-only \emph{stateful semantic delta engine} and \emph{anti-thrash circuit breaker} operating at the Agent-Computer Interface (ACI) layer. \textsc{NoEcho} tracks structured diagnostic identities across runs, emitting full tracebacks only for \texttt{NEW} and \texttt{CHANGED} failures while collapsing \texttt{UNCHANGED} items into single-line handles backed by a 100\% lossless drill-down store. It extends stateful delta emission to file reads (unchanged proofs, line-numbered LCS diffs, AST/structural outlines) and version-control diffs (automatic lockfile/generated-code collapsing), while fingerprinting workspace state to detect no-op re-runs, period-$p$ state oscillations ($A \to B \to A$), and Lyapunov stagnation. Across four reproducible empirical studies spanning parametric scaling sweeps, live \texttt{pytest}/\texttt{go test} multi-language ablations, and 70 labeled thrashing trajectories, \textsc{NoEcho} reduces emitted tool tokens by \textbf{69.9\%} (95\% CI: $[59.4\%, 80.5\%]$) in realistic polyglot sessions and up to \textbf{98.4\%} at scale ($N=64$), lowers Anthropic two-tier cached API cost by \textbf{45.6\%} on average (and \textbf{11.2$\times$--43.1$\times$} at $N \ge 32$) while maintaining 91.8--95.5\% cache hit rates, achieves \textbf{100.0\% F1} on deterministic thrashing detection (while quantifying failure boundaries under flaky tests), and guarantees \textbf{100.0\%} lossless recoverability with $30.3\,\mu\text{s}$ core delta latency.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Large Language Model (LLM) coding agents~\cite{yao2023react,yang2024sweagent} have rapidly transitioned from single-turn code completion to autonomous, multi-turn software engineering across test suites, compilers, linters, and repositories. However, operating an agent over $10$--$50$ iterative debugging turns exposes four compounding structural losses at the Agent-Computer Interface (ACI):
+
+\begin{enumerate}
+  \item \textbf{D\'ej\`a-Vu Execution Echoes.} When an agent fixes $k$ of $N$ failing tests and re-runs the suite, the remaining $N-k$ unchanged stack traces are re-emitted verbatim on turn $2$, turn $3$, and every turn thereafter.
+  \item \textbf{File Read \& Diff Amplification.} Agents routinely re-read unchanged files in full, re-read entire 400-line files after 2-line edits, or invoke \texttt{git diff} across thousands of lines of lockfiles (\texttt{package-lock.json}, \texttt{go.sum}, \texttt{Cargo.lock}) and already-inspected hunks.
+  \item \textbf{Thrashing Loops and State Oscillation.} Because raw tool outputs carry no cross-turn state memory, agents silently execute \emph{no-op re-runs} (re-running tests without modifying any file), oscillate across previously failed states ($A \to B \to A$), or stagnate across non-improving edits~\cite{woo2026sameerror,he2026pivotopd}.
+  \item \textbf{The Context-vs.-Cache Dilemma.} Long contexts degrade retrieval accuracy via \emph{lost-in-the-middle} and context rot~\cite{liu2024lost}, motivating history trimming~\cite{jiang2023llmlingua}. Yet under commercial prefix-strict prompt caching (Anthropic, OpenAI, Google), mutating any historical message invalidates the cached KV prefix and forces expensive uncached re-prefill~\cite{lumer2026dontbreak,song2026capc,fu2026cacheeng}.
+\end{enumerate}
+
+Recent serving-layer systems such as AKV~\cite{fu2026cacheeng} mitigate KV-cache growth by adding custom \texttt{drop}/\texttt{repos} cache primitives inside self-hosted inference engines. Unfortunately, developers using closed commercial APIs cannot modify provider serving engines. Conversely, client-side stateless CLI compressors (stripping ANSI codes or passing-test lines) preserve prompt prefixes but still re-emit every active failure traceback on every turn—yielding diminishing returns as failure counts grow.
+
+\paragraph{Key Insight.} Rather than compressing \emph{retroactively} (breaking KV prefixes) or \emph{statelessly} (leaving quadratic repetition intact), an ACI tool layer can perform \textbf{append-only forward semantic delta emission}. By maintaining lightweight local state outside the prompt history, \textsc{NoEcho} emits each diagnostic, file region, or diff hunk \emph{at most once} in full, collapses subsequent echoes into losslessly addressable handles, and never mutates prior conversation turns.
+
+\paragraph{Contributions.} This paper makes four contributions:
+\begin{itemize}
+  \item \textbf{Theoretical Analysis (\S\ref{sec:theory}).} We formalize the \emph{Quadratic Echo Amplification Law} ($\Theta(b N^2/k)$ emitted tokens, $\Theta(b N^3/k^2)$ cumulative attention load), prove asymptotic linearization via append-only semantic deltas, and establish exact closed-form conditions under a two-tier KV-cache cost model showing when history-mutating proxies incur strictly negative ROI relative to raw execution.
+  \item \textbf{System Architecture (\S\ref{sec:design}).} We design and implement \textsc{NoEcho}, a zero-dependency Go binary ($3.2$--$3.5$\,MB) integrating six semantic parsers, a collision-free lossless drill-down store, stateful delta file reading (with Go AST and multi-language outlines), noise-filtering stateful \texttt{git diff}, workspace-fingerprinted anti-thrash detection with causal edit attribution, an offline JSONL session auditor, and a stdio MCP JSON-RPC 2.0 server.
+  \item \textbf{Reproducible Empirical Evaluation (\S\ref{sec:eval}).} We build a self-contained four-study benchmark suite (\texttt{cmd/noecho-bench}) covering asymptotic scaling across three provider cache pricing tiers, live \texttt{pytest}/\texttt{go test} and polyglot component ablations, 70 labeled thrashing trajectories (including adversarial flaky-test stress tests), and lossless fidelity verification.
+  \item \textbf{Self-Feedback Artifact Discovery (\S\ref{sec:eval-fidelity}).} We document how our own formal fidelity harness exposed a multi-command drill-ID collision bug (initially 82.2\% recoverability), drove an architectural fix to 100.0\% recoverability, and quantified exact flaky-test false-positive boundaries.
+\end{itemize}
+
+% ============================================================================
+\section{Theoretical Analysis}
+\label{sec:theory}
+
+Consider an append-only LLM agent debugging trajectory of $T$ turns with a static system prompt of $S$ tokens and fixed per-turn assistant reasoning overhead $A$ tokens. On turn $t \in \{1, \dots, T\}$, the tool layer appends $R_t$ tokens of observation.
+
+\subsection{Quadratic Echo and Cubic Attention Amplification}
+
+\begin{theorem}[Quadratic Echo \& Cubic Attention Amplification]
+\label{thm:quad}
+Suppose a test or build suite begins with $N$ independent failing diagnostics, each requiring $b$ tokens of traceback/context plus constant per-run harness boilerplate $c$, and an agent resolves $k \ge 1$ failures per turn over $T = \lceil N/k \rceil$ turns without regressions. Then under raw append-only execution:
+\begin{align}
+  E_{\mathrm{raw}}(T) &= \sum_{t=1}^{T} R_t = T c + \frac{b T (2N - k(T-1))}{2} \nonumber\\
+                      &= \Theta\!\left(\frac{b N^2}{k}\right), \label{eq:raw-emit}\\
+  C_{\mathrm{raw}}(T) &= \sum_{t=1}^{T} \!\left(S + t A + \sum_{j=1}^{t} R_j\right) = \Theta\!\left(\frac{b N^3}{k^2}\right). \label{eq:raw-ctx}
+\end{align}
+Moreover, any stateless per-turn compressor that reduces traceback size by a constant factor $\alpha \in (0,1]$ and boilerplate to $c' \le c$ retains the exact same asymptotic growth: $E_{\mathrm{stateless}}(T) = \Theta(\alpha b N^2 / k)$ and $C_{\mathrm{stateless}}(T) = \Theta(\alpha b N^3 / k^2)$.
+\end{theorem}
+
+\begin{proof}
+At turn $t$, the number of remaining failures is $n_t = N - k(t-1)$, yielding $R_t = c + b\,n_t$. Summing the arithmetic series over $t=1,\dots,T$ with $T = N/k$ gives $E_{\mathrm{raw}}(T) = Tc + \frac{b}{2} T(N+k) = \Theta(bN^2/k)$. Because the conversation is append-only, token $R_j$ emitted at turn $j$ appears in the prompt on every turn $t \in \{j,\dots,T\}$, contributing $(T - j + 1) R_j$ to cumulative input tokens $C_{\mathrm{raw}}(T)$. Evaluating $\sum_{j=1}^{T}(T-j+1)(N - k(j-1))$ yields leading term $\frac{b k}{3} T^3 = \frac{b N^3}{3 k^2} = \Theta(b N^3 / k^2)$. Replacing $b \mapsto \alpha b$ scales only the constant coefficient.
+\end{proof}
+
+\subsection{Asymptotic Linearization via Forward Semantic Delta}
+
+\begin{theorem}[Linearization of Dominant Traceback Cost]
+\label{thm:linear}
+Under append-only forward semantic delta emission, each diagnostic body of size $b$ is emitted at most once (on first observation or content-hash change), while each subsequent unchanged occurrence emits a compact 1-line summary handle of size $s \ll b$ (capped at $K$ listed items plus an $O(1)$ overflow handle list). Thus:
+\begin{equation}
+\begin{aligned}
+  E_{\mathrm{delta}}(T) &\le b N + T c_{\delta} + s \sum_{t=2}^{T} \min(n_t, K) \\
+                        &= O\!\left(b N + \frac{s K N}{k}\right).
+\end{aligned}
+\end{equation}
+For realistic debugging loops where $b \gg s$ (typically $b \in [120, 400]$ tokens vs.\ $s \approx 18$ tokens), the asymptotic reduction ratio approaches:
+\begin{equation}
+  \lim_{N \to \infty} \frac{E_{\mathrm{delta}}(T)}{E_{\mathrm{raw}}(T)} \le \frac{2 s K}{b N} \longrightarrow 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Each of the $N$ initial diagnostics appears in \texttt{NEW} exactly once (turn $1$), contributing total traceback payload $bN$. On turns $t \ge 2$, every remaining failure belongs to \texttt{UNCHANGED}, emitting at most $\min(n_t, K)$ summary lines of size $s$ plus constant header overhead $c_\delta$. Dividing by $E_{\mathrm{raw}}(T) = \Theta(bN^2/k)$ yields $O\!\left(\frac{k}{N} + \frac{sK}{bN}\right) \to 0$.
+\end{proof}
+
+\subsection{Two-Tier KV-Cache Prefix-Stability Dominance}
+
+Commercial LLM providers bill prompt tokens under a two-tier prefix-strict cache model~\cite{lumer2026dontbreak,song2026capc}: uncached newly written prefix tokens cost $w_c \cdot p$ per token (e.g., Anthropic $w_c = 1.25$), while prefix-matched cached reads cost $r_c \cdot p$ (Anthropic $r_c = 0.10$, Gemini $r_c = 0.25$, OpenAI $r_c = 0.50$).
+
+\begin{theorem}[Prefix-Stability Cost Dominance]
+\label{thm:kvcache}
+Let $L_{t-1}$ be the active history length after turn $t-1$ (excluding static prefix $S \ge L_{\min}$).
+\begin{enumerate}
+  \item An \textbf{append-only} trajectory with per-turn increments $\Delta_t = R_t + A$ incurs zero cache invalidations after turn $1$; its total input cost across $T$ turns is:
+  \begin{equation}
+  \begin{aligned}
+    \mathrm{Cost}_{\mathrm{append}} &= p\,w_c\!\left(S + \textstyle\sum_{t=1}^T \Delta_t\right) \\
+      &\quad + p\,r_c\!\left((T-1)S + \textstyle\sum_{t=1}^{T-1}(T-t)\Delta_t\right).
+  \end{aligned}
+  \end{equation}
+  \item A \textbf{history-mutating proxy} that trims older tool messages at turn $t$ (after the static prefix $S$), leaving retained dynamic history $H_t$, breaks the KV prefix at boundary $S$ and must re-write $H_t + \Delta_t$ at rate $w_c$:
+  \begin{equation}
+  \begin{aligned}
+    \mathrm{Cost}_{\mathrm{trim}} &= p\,w_c\!\left(S + \textstyle\sum_{t=1}^T (H_t + \Delta_t)\right) \\
+      &\quad + p\,r_c(T-1)S.
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+Consequently, whenever the retained dynamic history satisfies $H_t > \frac{r_c}{w_c} L^{\mathrm{raw}}_{t-1}$, history trimming is \emph{strictly more expensive} than raw uncompressed append-only execution. Under Anthropic pricing ($r_c/w_c = 0.10/1.25 = 0.08$), retaining even $9\%$ of raw dynamic history after a trim yields negative cost ROI. By contrast, \textrm{\textsc{NoEcho}} preserves $\Delta_t^{\mathrm{noecho}} \ll \Delta_t^{\mathrm{raw}}$ \emph{without} prefix mutation, strictly dominating raw, stateless, and history-trimming baselines simultaneously.
+\end{theorem}
+
+\begin{proof}
+Comparing the per-turn dynamic history billing term for turn $t$: append-only pays $r_c L_{t-1}$ to read the cached prefix plus $w_c \Delta_t$ for the new turn, whereas history trimming pays $w_c (H_t + \Delta_t)$ because prefix matching fails immediately after $S$. Setting $w_c H_t > r_c L_{t-1}$ immediately yields $H_t / L_{t-1} > r_c / w_c$. Because $\mathrm{Cost}_{\mathrm{append}}$ is strictly increasing in every $\Delta_t$ and \textsc{NoEcho} is append-only with $\Delta_t^{\mathrm{noecho}} \le \Delta_t^{\mathrm{raw}}$, \textsc{NoEcho} achieves both minimal cache writes and minimal cached reads.
+\end{proof}
+
+% ============================================================================
+\section{System Design of NoEcho}
+\label{sec:design}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.65cm,
+  box/.style={rectangle, rounded corners=3pt, draw=neSlate, thick, fill=gray!6, align=center, font=\scriptsize\sffamily, minimum height=0.82cm, inner sep=4pt},
+  accent/.style={box, draw=neGreen, fill=neGreen!10, font=\scriptsize\sffamily\bfseries},
+  warn/.style={box, draw=neOrange, fill=neOrange!10},
+  store/.style={cylinder, shape border rotate=90, aspect=0.25, draw=neBlue, thick, fill=neBlue!10, align=center, font=\scriptsize\sffamily, minimum height=0.95cm, minimum width=1.65cm},
+  arr/.style={-{Stealth[length=2mm]}, thick, draw=neSlate}
+]
+  \node[box, fill=neBlue!8] (agent) {\textbf{AI Coding Agent}\\CLI / MCP / Hooks};
+  \node[box, right=of agent] (san) {\textbf{Sanitizer \&}\\Volatility Norm.};
+  \node[box, right=of san] (parse) {\textbf{Semantic Parsers}\\pytest, go, jest,\\cargo, tsc, generic};
+  \node[accent, right=of parse] (delta) {\textbf{Semantic Delta}\\FIXED / NEW /\\CHANGED / UNCH.};
+  \node[accent, right=of delta] (render) {\textbf{Append-Only}\\Compact Renderer\\+ \texttt{\#ID} Handles};
+
+  \node[box, below=0.72cm of san] (fp) {\textbf{Workspace Fingerprint}\\git status + dirty hash\\+ Causal Edit Set};
+  \node[warn, right=of fp] (guard) {\textbf{Anti-Thrash Breaker}\\No-Op / Oscillation /\\Lyapunov Stagnation};
+  \node[store, right=of guard] (db) {\textbf{Local Session State}\\\texttt{\textasciitilde/.cache/noecho}\\Snapshots + Drill Store};
+  \node[box, right=of db] (aux) {\textbf{Delta File Reader}\\AST Outline + LCS Diff\\\textbf{Stateful \texttt{git diff}}};
+
+  \draw[arr] (agent) -- (san);
+  \draw[arr] (san) -- (parse);
+  \draw[arr] (parse) -- (delta);
+  \draw[arr] (delta) -- (render);
+  \draw[arr] (render.north) -- ++(0,0.32) -| node[pos=0.25, above, font=\tiny\sffamily] {100\% KV-Cache Prefix-Preserving Output (or on-demand \texttt{drill <id>})} (agent.north);
+
+  \draw[arr] (agent.south) |- (fp.west);
+  \draw[arr] (fp) -- (guard);
+  \draw[arr] (guard) -- (delta);
+  \draw[arr] (guard) -- (db);
+  \draw[arr] (delta) -- (db);
+  \draw[arr] (db) -- (aux);
+  \draw[arr] (aux.east) -- ++(0.25,0) |- (render.east);
+\end{tikzpicture}
+\caption{\textbf{Architecture of \textsc{NoEcho}.} All state lives locally outside the target repository and outside the LLM prompt prefix. Commands, file reads, and \texttt{git diff} outputs pass through deterministic normalization, semantic diffing, and workspace-fingerprinted anti-thrash inspection before forward append-only emission.}
+\label{fig:arch}
+\end{figure*}
+
+\textsc{NoEcho} is engineered as a standalone, zero-dependency Go binary ($3.2$--$3.5$\,MB across Linux, macOS, and Windows) with sub-5\,ms cold start and atomic local JSON state stored under \texttt{\textasciitilde/.cache/noecho} (never dirtying the target Git repository). Figure~\ref{fig:arch} summarizes the dataflow, and Algorithm~\ref{alg:delta} details the forward delta and anti-thrash pipeline.
+
+\subsection{Volatility-Invariant Semantic Parsing}
+
+Raw tool output contains two distinct layers of waste: \emph{formatting noise} (ANSI escape sequences, carriage-return spinner frames, trailing whitespace) and \emph{volatile runtime tokens} (ISO timestamps, hexadecimal memory pointers \texttt{0x...}, UUIDs, execution durations \texttt{1.42s}, and temporary paths). \textsc{NoEcho} first cleans ANSI/CR frames for display, then computes a content hash $h_i = \mathrm{SHA256}_{12}(\mathrm{Norm}(b_i))$ over volatility-stripped diagnostic bodies. This guarantees that two identical failures emitted with different timestamps or pointer addresses map to the exact same semantic signature $(k_i, h_i)$.
+
+Six zero-dependency parsers auto-dispatch by confidence scoring on command and output: \texttt{pytest}, \texttt{go test}, \texttt{jest/vitest}, \texttt{cargo} (test, \texttt{rustc}, \texttt{clippy}), \texttt{compiler/lint} (\texttt{tsc}, \texttt{eslint}, \texttt{ruff}, \texttt{mypy}, \texttt{gcc}/\texttt{clang}), and a universal \texttt{generic} error-clustering and normalized line-folding fallback.
+
+\subsection{Forward Semantic Delta \& Lossless Drill Store}
+
+Given previous run diagnostics $D_{t-1}$ and current diagnostics $D_t$ keyed by canonical identifier $k_i$ (e.g., \texttt{pytest::tests/test\_auth.py::test\_login}), \textsc{NoEcho} partitions items into four disjoint sets:
+\begin{itemize}
+  \item \texttt{FIXED}: $k \in D_{t-1} \setminus D_t$ (1-line progress confirmation).
+  \item \texttt{NEW}: $k \in D_t \setminus D_{t-1}$ (full traceback up to budget, annotated with \texttt{[CAUSAL: edited]} when its source/test file matches recently modified repository files).
+  \item \texttt{CHANGED}: $k \in D_{t-1} \cap D_t$ with $h_t(k) \neq h_{t-1}(k)$ (exact line-numbered LCS unified diff between previous and current failure body).
+  \item \texttt{UNCHANGED}: $k \in D_{t-1} \cap D_t$ with $h_t(k) = h_{t-1}(k)$ (traceback omitted; collapsed to 1-line summary + short handle \texttt{[r<seq>-e<i>]}).
+\end{itemize}
+Every diagnostic body and full cleaned run log is indexed under a strictly monotonic session turn counter \texttt{r<seq>-e<i>} and \texttt{raw:<seq>} (plus alias \texttt{latest}), guaranteeing collision-free, 100\% lossless retrieval via \texttt{noecho drill <id>}.
+
+\begin{algorithm}[t]
+\caption{Append-Only Semantic Delta \& Anti-Thrash Execution}
+\label{alg:delta}
+\begin{algorithmic}[1]
+\REQUIRE Command $C$, workspace $W$, session state $\mathcal{S}$
+\STATE $w_t \leftarrow \mathrm{WorkspaceFingerprint}(W)$ \COMMENT{git HEAD + dirty file hashes}
+\STATE $H \leftarrow \mathcal{S}.\mathrm{Commands}[\mathrm{NormKey}(C)]$
+\IF{\texttt{cache\_noop} \AND $H \neq \emptyset$ \AND $w_t = H.\mathrm{last}.w$}
+  \STATE \textbf{return} cached delta + \texttt{NO-OP} alert \COMMENT{0\,ms short-circuit}
+\ENDIF
+\STATE $(O_{\mathrm{raw}}, \mathrm{exit}) \leftarrow \mathrm{Exec}(C, W)$
+\STATE $O_{\mathrm{clean}} \leftarrow \mathrm{StripANSIAndSpinners}(O_{\mathrm{raw}})$
+\STATE $D_t \leftarrow \mathrm{AutoParse}(C, O_{\mathrm{clean}}, \mathrm{exit})$
+\STATE $\mathrm{seq} \leftarrow \mathcal{S}.\mathrm{Turn} + 1$; register $D_t$ and $O_{\mathrm{clean}}$ in $\mathcal{S}.\mathrm{Drill}[\mathrm{seq}]$
+\STATE $d_t \leftarrow \mathrm{Hash}(\mathrm{Sort}(\{(k_i, h_i) \in D_t\}))$
+\STATE $\Delta_t \leftarrow \mathrm{ComputeDelta}(H.\mathrm{last}, D_t)$
+\STATE $\mathcal{A}_t \leftarrow \mathrm{AnalyzeLoop}(H, w_t, d_t, |D_t|, \mathrm{exit})$
+\STATE $F_{\mathrm{dirty}} \leftarrow \mathrm{DirtyWorkspaceFiles}(W)$
+\STATE $Y_t \leftarrow \mathrm{RenderCompact}(\Delta_t, \mathcal{A}_t, F_{\mathrm{dirty}})$
+\STATE Persist $(w_t, d_t, D_t)$ to $\mathcal{S}$; \textbf{return} $(Y_t, \mathrm{exit})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Workspace-Fingerprinted Anti-Thrash Circuit Breaker}
+
+Let trajectory state at turn $t$ be $s_t = (w_t, d_t, \Phi_t)$, where $w_t$ is the cryptographic workspace fingerprint (Git \texttt{HEAD} + porcelain status + dirty file hashes, falling back to a bounded filesystem stat walk), $d_t$ is the order-independent hash of $(k_i, h_i)$ pairs, and $\Phi_t = |D_t|$ is the \emph{Lyapunov failure potential}. \textsc{NoEcho} injects high-salience top-of-output alerts~\cite{woo2026sameerror} when four pathological transitions occur:
+\begin{enumerate}
+  \item \textbf{No-Op Re-run:} $w_t = w_{t-1}$ (optional \texttt{--cache-noop} skips re-execution altogether).
+  \item \textbf{Period-$p$ State Oscillation ($p \ge 2$):} $\exists\, j \le t-2$ with $(d_t = d_j \land d_t \neq d_{t-1} \land \Phi_t > 0)$ or $(w_t = w_j \land w_t \neq w_{t-1})$. Emits the exact failure count trajectory (e.g., \texttt{\#1(6 fail) -> \#2(5 fail) -> \#3(6 fail)}).
+  \item \textbf{Lyapunov Stagnation:} $\ge 3$ consecutive failing turns with non-decreasing minimum failure cardinality.
+  \item \textbf{Regression Spike:} $\Phi_t \ge \Phi_{t-1} + 3$ after a single edit.
+\end{enumerate}
+
+\subsection{Stateful File Reader, Git Diff, Auditor, and MCP}
+
+\textsc{NoEcho} applies the same stateful forward-delta principle across the rest of an agent's read loop:
+\begin{itemize}
+  \item \textbf{Delta File Reader (\texttt{noecho read}):} Tracks per-session file snapshots. Unchanged re-reads return a 1-line SHA-verified proof ($\sim$45 tokens); modified files emit a line-numbered bounded-LCS unified diff (falling back to full output if diff exceeds 75\% of file tokens); \texttt{--outline} extracts Go AST and Python/TS/JS/Rust/Markdown symbol ranges before reading bodies.
+  \item \textbf{Stateful Semantic Git Diff (\texttt{noecho diff}):} Automatically collapses lockfiles (13 common formats), minified assets, snapshots, and generated files into 1-line drillable summaries, and omits per-file diffs whose hash already appeared earlier in the session.
+  \item \textbf{Offline Forensic Auditor (\texttt{noecho audit}):} Simulates \textsc{NoEcho} on historical Claude Code, Codex, or generic JSONL transcripts (single file or directory) and renders terminal or standalone HTML dashboards.
+  \item \textbf{Zero-Dependency MCP Server (\texttt{noecho mcp}):} Exposes six tools (\texttt{delta\_run}, \texttt{delta\_read}, \texttt{delta\_diff}, \texttt{delta\_drill}, \texttt{delta\_status}, \texttt{delta\_reset}) over stdio JSON-RPC 2.0, plus \texttt{noecho init --write} for one-command setup.
+\end{itemize}
+
+% ============================================================================
+\section{Experimental Evaluation}
+\label{sec:eval}
+
+We evaluate \textsc{NoEcho} through a deterministic, single-command evaluation suite (\texttt{go run ./cmd/noecho-bench --out eval/results}) answering four research questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Scaling \& KV-Cache Cost):} How do emitted tokens, cumulative attention load, and multi-provider cached API costs scale across baselines as $N$ and $b$ grow?
+  \item \textbf{RQ2 (Real-World Multi-Language Ablation):} What end-to-end savings are realized across live \texttt{pytest}/\texttt{go test} and polyglot coding sessions, and how much does each component contribute?
+  \item \textbf{RQ3 (Anti-Thrash Accuracy \& Stress Limits):} What are the precision, recall, and false-positive rates of our circuit breaker under both deterministic trajectories and adversarial flaky tests?
+  \item \textbf{RQ4 (Fidelity, Recoverability, and Latency):} Are collapsed diagnostics 100\% recoverable, how accurate are the parsers, and what is the runtime latency overhead?
+\end{itemize}
+
+All experiments were executed on Linux x86\_64 (Intel Xeon Platinum 8581C, Go 1.24.3) with realistic two-tier provider pricing schedules: Anthropic-Tier (\$3.00/1M input, $1.25\times$ cache write, $0.10\times$ cache read), OpenAI-Tier (\$2.50/1M, $1.0\times$ write, $0.50\times$ read), and Gemini-Tier (\$1.25/1M, $1.0\times$ write, $0.25\times$ read), with $S=4{,}000$ static system prompt tokens and $A=180$ assistant tokens per turn.
+
+\subsection{RQ1: Asymptotic Scaling and KV-Cache Dominance}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_scaling.pdf}
+  \caption{\textbf{Study 1 --- Empirical Verification of Theorems~\ref{thm:quad} and~\ref{thm:linear} ($b=25$ lines/traceback, $k=2$ fixes/turn).} (a) Raw and stateless compressors both exhibit quadratic emitted-token growth, whereas \textsc{NoEcho} linearizes growth to 21.1k vs.\ 763.6k tokens at $N=64$ (\textbf{-97.2\%}). (b) Cumulative input attention load grows cubically for raw/stateless (16.4M tokens), whereas \textsc{NoEcho} achieves the lowest attention load of all four methods (674k tokens, \textbf{-95.9\%}), outperforming even aggressive history trimming (1.76M).}
+  \label{fig:scaling}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_kvcache_cost.pdf}
+  \caption{\textbf{Study 1 --- Empirical Verification of Theorem~\ref{thm:kvcache} (Two-Tier KV-Cache Cost Dominance).} (a) Under Anthropic's $0.10\times$ cache-read / $1.25\times$ cache-write tier, a sliding-window \texttt{History-Trim Proxy} ($W=2$) breaks the prompt prefix and incurs \textbf{+12\% to +33\% higher cost than Raw uncompressed execution} across $N \in \{8,16,32\}$. (b) Across all three major commercial pricing tiers at $N=32$, \textsc{NoEcho} strictly dominates every baseline (\textbf{11.2$\times$ cheaper} on Anthropic, \textbf{10.6$\times$} on OpenAI, \textbf{10.8$\times$} on Gemini).}
+  \label{fig:kvcache}
+\end{figure*}
+
+Table~\ref{tab:scaling} and Figures~\ref{fig:scaling}--\ref{fig:kvcache} report the parametric scaling sweep over $N \in \{4, 8, 16, 32, 64\}$ initial failures ($T = N/2$ turns) and traceback depths $b \in \{10, 25, 50\}$ lines.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Study 1: Scaling and Two-Tier KV-Cache Cost Comparison ($b=25$ lines/traceback, plus $b \in \{10, 50\}$ sensitivity at $N=64$).} Bold marks the best value per group. \texttt{HistoryTrim} shrinks context length but destroys KV cache hit rate, raising Anthropic API cost above \texttt{Raw} at $N=8, 16, 32$.}
+\label{tab:scaling}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{cc l r r r r r r r}
+\toprule
+$N$ ($T$) & $b$ & Strategy & Emitted Tok & Emit Saved & Cum.\ Input & Anth.\ USD & OpenAI USD & Gemini USD & Cache Hit \\
+\midrule
+\multirow{4}{*}{8 (4)} & \multirow{4}{*}{25}
+  & Raw & 17,910 & 0.0\% & 69,080 & \$0.0988 & \$0.1145 & \$0.0434 & 67.2\% \\
+ & & Stateless & 13,929 & 22.2\% & 59,296 & \$0.0821 & \$0.0972 & \$0.0361 & 68.5\% \\
+ & & HistoryTrim & 17,910 & 0.0\% & 51,199 & \$0.1278 & \$0.1047 & \$0.0465 & 36.4\% \\
+ & & \textbf{NoEcho} & \textbf{4,568} & \textbf{74.5\%} & \textbf{34,518} & \textbf{\$0.0424} & \textbf{\$0.0547} & \textbf{\$0.0190} & \textbf{73.1\%} \\
+\midrule
+\multirow{4}{*}{16 (8)} & \multirow{4}{*}{25}
+  & Raw & 57,972 & 0.0\% & 353,996 & \$0.3250 & \$0.5218 & \$0.1726 & 82.1\% \\
+ & & Stateless & 49,213 & 15.1\% & 315,995 & \$0.2834 & \$0.4637 & \$0.1520 & 82.7\% \\
+ & & HistoryTrim & 57,972 & 0.0\% & 152,466 & \$0.4338 & \$0.3312 & \$0.1531 & 26.2\% \\
+ & & \textbf{NoEcho} & \textbf{6,538} & \textbf{88.7\%} & \textbf{81,636} & \textbf{\$0.0658} & \textbf{\$0.1170} & \textbf{\$0.0369} & \textbf{85.3\%} \\
+\midrule
+\multirow{4}{*}{32 (16)} & \multirow{4}{*}{25}
+  & Raw & 204,568 & 0.0\% & 2,269,648 & \$1.4104 & \$3.1014 & \$0.9075 & 90.7\% \\
+ & & Stateless & 183,848 & 10.1\% & 2,104,989 & \$1.2895 & \$2.8696 & \$0.8366 & 90.9\% \\
+ & & HistoryTrim & 204,568 & 0.0\% & 498,263 & \$1.5831 & \$1.1423 & \$0.5453 & 16.6\% \\
+ & & \textbf{NoEcho} & \textbf{10,866} & \textbf{94.7\%} & \textbf{216,032} & \textbf{\$0.1260} & \textbf{\$0.2922} & \textbf{\$0.0841} & \textbf{91.8\%} \\
+\midrule
+\multirow{4}{*}{64 (32)} & \multirow{4}{*}{10}
+  & Raw & 400,064 & 0.0\% & 8,495,000 & \$3.9624 & \$11.1310 & \$3.0389 & 95.2\% \\
+ & & Stateless & 345,852 & 13.6\% & 7,692,446 & \$3.5346 & \$10.0601 & \$2.7373 & \textbf{95.4\%} \\
+ & & HistoryTrim & 400,064 & 0.0\% & 1,036,435 & \$3.3823 & \$2.4084 & \$1.1585 & 14.1\% \\
+ & & \textbf{NoEcho} & \textbf{18,993} & \textbf{95.2\%} & \textbf{607,992} & \textbf{\$0.2816} & \textbf{\$0.7959} & \textbf{\$0.2170} & 95.3\% \\
+\midrule
+\multirow{4}{*}{64 (32)} & \multirow{4}{*}{25}
+  & Raw & 763,600 & 0.0\% & 16,371,568 & \$7.5796 & \$21.4312 & \$5.8411 & 95.3\% \\
+ & & Stateless & 709,377 & 7.1\% & 15,568,809 & \$7.1517 & \$20.3599 & \$5.5394 & \textbf{95.4\%} \\
+ & & HistoryTrim & 763,600 & 0.0\% & 1,762,818 & \$6.0302 & \$4.1968 & \$2.0458 & 9.5\% \\
+ & & \textbf{NoEcho} & \textbf{21,058} & \textbf{97.2\%} & \textbf{674,072} & \textbf{\$0.3085} & \textbf{\$0.8811} & \textbf{\$0.2395} & \textbf{95.4\%} \\
+\midrule
+\multirow{4}{*}{64 (32)} & \multirow{4}{*}{50}
+  & Raw & 1,369,472 & 0.0\% & 29,498,840 & \$13.6080 & \$38.5976 & \$10.5114 & 95.3\% \\
+ & & Stateless & 1,315,256 & 4.0\% & 28,696,191 & \$13.1802 & \$37.5265 & \$10.2098 & 95.4\% \\
+ & & HistoryTrim & 1,369,472 & 0.0\% & 2,973,415 & \$10.4433 & \$7.1774 & \$3.5246 & 6.9\% \\
+ & & \textbf{NoEcho} & \textbf{21,595} & \textbf{98.4\%} & \textbf{691,256} & \textbf{\$0.3156} & \textbf{\$0.9033} & \textbf{\$0.2454} & \textbf{95.5\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Three empirical findings directly validate our theory:
+\begin{enumerate}
+  \item \textbf{Stateless Compression Collapses at Scale.} As $N$ rises from $4$ to $64$ ($b=25$), stateless compression savings drop from $30.6\%$ down to $7.1\%$ (and $4.0\%$ at $b=50$) because boilerplate shrinks as a share of total output while quadratic traceback echoes dominate. Conversely, \textsc{NoEcho} savings \emph{increase} monotonically from $57.1\%$ ($N=4$) to $97.2\%$ ($N=64, b=25$) and $98.4\%$ ($N=64, b=50$).
+  \item \textbf{Provider-Dependent Cache-Break Penalty.} Under Anthropic pricing, \texttt{HistoryTrim} cuts cumulative context by $78.0\%$ at $N=32$, yet \emph{increases} API cost by $+12.2\%$ (\$1.583 vs.\ \$1.410; $+33.5\%$ at $N=16$) as cache hit rate plummets from $90.7\%$ to $16.6\%$. Under OpenAI's weaker read discount ($0.50\times$), \texttt{HistoryTrim} beats \texttt{Raw}, yet \textsc{NoEcho} still outperforms \texttt{HistoryTrim} by $3.9\times$ on OpenAI (\$0.292 vs.\ \$1.142), $6.5\times$ on Gemini (\$0.084 vs.\ \$0.545), and $12.6\times$ on Anthropic (\$0.126 vs.\ \$1.583).
+  \item \textbf{Near-Invariance to Traceback Depth.} Tripling traceback length from $b=10$ to $b=50$ at $N=64$ explodes \texttt{Raw} emitted tokens by $3.42\times$ (400k $\to$ 1.37M), whereas \textsc{NoEcho} grows by only $1.14\times$ (19.0k $\to$ 21.6k) because each body is emitted at most once.
+\end{enumerate}
+
+\subsection{RQ2: Multi-Language Live Benchmarks \& Ablation}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_ablation.pdf}
+  \caption{\textbf{Study 2 --- Multi-Language Evaluation and Cumulative Component Ablation.} (a) \textsc{NoEcho} eliminates 58.5\%--87.5\% of emitted tool tokens across six ecosystems, including live \texttt{pytest} (-71.2\%) and live \texttt{go test} (-58.5\%) executions. (b) Cumulative 6-stage ablation shows that ANSI sanitization alone yields only 0.9\%, while stateful semantic delta (+29.5\,pp), delta file reading (+4.1\,pp), and noise-filtering stateful \texttt{git diff} (+35.3\,pp) account for virtually all real-world savings.}
+  \label{fig:ablation}
+\end{figure*}
+
+Study 2 evaluates six realistic multi-turn sessions combining test runs, file reads (outline, full, unchanged re-reads, edited diffs), and \texttt{git diff} checks with lockfiles across Python, Go, TypeScript, Rust, and polyglot codebases—including \emph{live subprocess executions} of \texttt{pytest} and \texttt{go test} on generated repositories. Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} summarize the results.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Study 2: Multi-Language Sessions (Raw vs.\ Full \textsc{NoEcho}).} Live rows execute actual \texttt{pytest} and \texttt{go test} subprocesses. Macro-mean emitted token reduction is \textbf{69.9\%} (95\% CI: $[59.4\%, 80.5\%]$).}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{l c r r r r}
+\toprule
+Scenario & Turns & Raw Tok & NoEcho & Saved & Anth.\ \$ Saved \\
+\midrule
+Python / \texttt{pytest} (Live) & 12 & 13,805 & 3,978 & \textbf{71.2\%} & 45.1\% \\
+Go / \texttt{go test} (Live)    & 11 & 7,414  & 3,077 & \textbf{58.5\%} & 27.8\% \\
+TypeScript / \texttt{tsc}+Jest  & 11 & 12,757 & 4,442 & \textbf{65.2\%} & 39.8\% \\
+Rust / \texttt{cargo} check     & 10 & 9,556  & 3,426 & \textbf{64.2\%} & 34.7\% \\
+Polyglot (lint+test+diff)       & 11 & 20,627 & 5,570 & \textbf{73.0\%} & 50.3\% \\
+Long-Horizon 14-Turn            & 14 & 58,476 & 7,301 & \textbf{87.5\%} & 76.0\% \\
+\midrule
+\textbf{Macro Mean}             & 11.5 & 20,439 & 4,632 & \textbf{69.9\%} & \textbf{45.6\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all six ecosystems, \textsc{NoEcho} achieves a macro-mean emitted token reduction of \textbf{69.9\%} (95\% $t$-CI: $[59.4\%, 80.5\%]$), cumulative attention reduction of \textbf{37.7\%}, and two-tier cached API cost reductions of \textbf{45.6\%} (Anthropic), \textbf{39.3\%} (OpenAI), and \textbf{41.6\%} (Gemini). Notably, the cumulative ablation in Figure~\ref{fig:ablation}(b) proves that \emph{formatting sanitization alone} contributes only \textbf{0.9\%}, whereas \textbf{Semantic Delta} raises savings to \textbf{30.3\%}, \textbf{Delta File Reader} to \textbf{34.4\%}, \textbf{Stateful Git Diff} to \textbf{69.8\%}, and \textbf{No-Op Cache} to \textbf{69.9\%} (while also eliminating redundant subprocess wall time).
+
+\subsection{RQ3: Anti-Thrash Accuracy and Flaky-Test Stress Limits}
+
+Table~\ref{tab:thrash} reports evaluation on 60 deterministic labeled trajectories across six classes (10 clean monotonic convergence, 10 hard-negative transient-regression-then-fix, 10 no-op re-runs, 10 period-2/period-3 oscillations, 10 stagnation plateaus, and 10 volatile-noise oscillations with randomized timestamps and hex addresses) plus an adversarial stress suite of 10 trajectories containing an unrelated flickering flaky test.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Study 3: Anti-Thrash Detection on 60 Deterministic Trajectories + 10 Adversarial Flaky-Test Stress Trajectories.}}
+\label{tab:thrash}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{l r r r r r r}
+\toprule
+Detector & TP & FP & TN & FN & F1 & FPR \\
+\midrule
+No-Op Re-run           & 10 & 0 & 50 & 0 & 100.0\% & 0.0\% \\
+State Oscillation      & 20 & 0 & 40 & 0 & 100.0\% & 0.0\% \\
+Lyapunov Stagnation    & 10 & 0 & 50 & 0 & 100.0\% & 0.0\% \\
+\textbf{Overall (60 Det.)} & \textbf{40} & \textbf{0} & \textbf{20} & \textbf{0} & \textbf{100.0\%} & \textbf{0.0\%} \\
+\midrule
+\multicolumn{7}{l}{\emph{Adversarial Flaky-Test Stress Test (10 non-deterministic trajectories):}} \\
+\multicolumn{7}{l}{False oscillations: 5/10 \quad\textbar\quad False stagnations: 5/10} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On deterministic trajectories, volatility normalization enables \textbf{100.0\% precision and 100.0\% recall} (0.0\% FPR), cleanly distinguishing healthy transient regressions from true period-2/period-3 cycles even under randomized timestamps and pointers. Under adversarial flaky-test injection, however, 5 of 10 trajectories trigger false oscillation alerts—specifically the 5 cases where the flaky test is the sole failure toggling across runs, producing an identical \texttt{DiagSetHash} despite distinct workspace hashes. We analyze mitigation strategies in \S\ref{sec:threats}.
+
+\subsection{RQ4: Parser Fidelity, Recoverability, and Latency}
+\label{sec:eval-fidelity}
+
+\paragraph{Self-Feedback Bug Discovery.} In our initial benchmark run of Study 4, lossless drill-down recoverability scored \textbf{37/45 (82.2\%)}. Inspecting the 8 unrecovered items exposed a subtle architectural defect missed by single-command unit tests: when two distinct commands (\texttt{mypy} and \texttt{pytest}) both reached run \#2 inside the same polyglot session, per-command handles (\texttt{r2-e1}) collided in the shared drill table. Refactoring \texttt{AssignDrillIDs} to key handles by the session-global monotonic turn counter eliminated all collisions, raising recoverability across Studies 1 and 2 to \textbf{49/49 (100.0\%)}.
+
+\paragraph{Parser Fidelity and Latency.} All five structured parsers (\texttt{pytest}, \texttt{gotest}, \texttt{jest/vitest}, \texttt{cargo}, \texttt{compiler/lint}) achieved \textbf{100.0\% F1} on multi-item test fixtures. The unstructured \texttt{generic} fallback achieved \textbf{100.0\% recall} and \textbf{66.7\% precision} (\textbf{80.0\% F1}) because adjacent-line folding does not deduplicate repeated multi-line error blocks—preserving safety (zero missed errors) at a modest compactness trade-off. Microbenchmarking the in-memory semantic delta kernel (\texttt{BenchmarkComputeDeltaLarge}, 100 failed tests with 20-line tracebacks each) measures \textbf{30.3\,$\mu$s/op} (70\,KB/op, 17 allocations). End-to-end CLI \texttt{Ingest} latency including atomic disk persistence and workspace fingerprinting averages $24$--$38$\,ms for $N=32$ ($<0.5\%$ of typical multi-second test suites and LLM round-trips).
+
+% ============================================================================
+\section{Discussion and Threats to Validity}
+\label{sec:threats}
+
+\paragraph{Construct Validity (Token Estimator vs.\ Provider Tokenizers).} \textsc{NoEcho} uses a deterministic zero-dependency BPE-calibrated estimator distinguishing identifiers, digits, punctuation clusters, and CJK scripts to avoid shipping multi-megabyte vocabulary files. While absolute token counts may deviate by $\pm 5$--$10\%$ from specific proprietary tokenizers, all baselines in Studies 1--2 are evaluated with the identical estimator, preserving relative savings ratios.
+
+\paragraph{External Validity (Behavioral LLM End-to-End Loops).} Our evaluation rigorously quantifies token volume, cumulative attention load, two-tier prompt-cached API cost, detection accuracy, and lossless recoverability without live LLM API spend. Prior empirical findings by Woo et al.~\cite{woo2026sameerror} show that structured error delivery and explicit failure-kind guidance raise agent recovery rates by $+10.5$ to $+14.2$ points, and Liu et al.~\cite{liu2024lost} show shorter contexts mitigate retrieval degradation; nevertheless, measuring live pass@1 solve-rate deltas on SWE-bench Verified across frontier models remains essential future work.
+
+\paragraph{Flaky Tests and Non-Deterministic Environments.} As Study 3 openly demonstrates, a lone flaky test can mimic a \texttt{DiagSetHash} cycle when workspace files genuinely changed. Future versions can require \emph{workspace-hash recurrence} for hard oscillation alerts whenever a test identifier has exhibited high historical toggle entropy, downgrading diagnostic-only repeats to an advisory ``possible flake'' tag.
+
+\paragraph{Cache TTL Expiration.} Theorem~\ref{thm:kvcache} assumes consecutive agent turns occur within the provider's prompt-cache TTL (typically 5--60 minutes), which holds for autonomous coding loops. If human-in-the-loop pauses exceed cache TTL, \textsc{NoEcho}'s reduction in \emph{total context length} ($-37.7\%$ to $-97.7\%$) becomes even more valuable, because re-prefill cost scales linearly with active context length.
+
+% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Prompt Compression.} Hard prompt compression systems such as LLMLingua~\cite{jiang2023llmlingua} and LLMLingua-2~\cite{pan2024llmlingua2} drop low-importance tokens using auxiliary language models. While effective for static QA documents, token-level pruning risks corrupting exact file paths, line numbers, or assertion values in code diagnostics and is typically query-aware—breaking prefix caches~\cite{song2026capc}. \textsc{NoEcho} instead operates deterministically at the semantic diagnostic unit level, requires zero GPU/auxiliary model overhead, and guarantees 100\% lossless recoverability.
+
+\paragraph{Prompt Caching and Cache Engineering for Agents.} Lumer et al.~\cite{lumer2026dontbreak} demonstrated that prompt caching cuts multi-turn agent API cost by 41--80\% provided dynamic content does not perturb cached prefixes. Song~\cite{song2026capc} formalized a two-tier cache cost model showing query-aware compression can yield $+40.1\%$ negative cost ROI on \texttt{tau-bench}. Fu et al.~\cite{fu2026cacheeng} introduced \emph{Cache Engineering} and the AKV serving engine to drop stale KV states without re-prefilling. \textsc{NoEcho} is orthogonal and complementary: it achieves prefix-stable quadratic-to-linear token reduction purely on the client ACI side, immediately compatible with hosted commercial APIs without modifying inference servers~\cite{kwon2023vllm}.
+
+\paragraph{Agent-Computer Interfaces and Failure Recovery.} SWE-agent~\cite{yang2024sweagent} established that tailored ACIs (bounded file viewers, lint-checked editors) dramatically improve autonomous software engineering. Recent work investigates error delivery~\cite{woo2026sameerror}, failure-aware retry policies~\cite{hao2026far}, and recovering from pivotal multi-turn mistakes~\cite{he2026pivotopd}. \textsc{NoEcho} extends ACI design from \emph{single-turn formatting} to \emph{stateful cross-turn delta memory} coupled with workspace-fingerprinted loop detection.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Iterative coding agents waste vast token budgets and degrade reasoning focus not because individual logs are verbose, but because stateless tool interfaces echo unchanged failures, unchanged files, and lockfile diffs quadratically across turns. We formalized this \emph{Quadratic Echo Amplification Law}, proved why history-mutating proxies break two-tier KV prompt caches, and presented \textsc{NoEcho}—a zero-dependency, strictly append-only stateful semantic delta engine and anti-thrash circuit breaker. Across four reproducible studies, \textsc{NoEcho} achieves 69.9\% mean emitted-token reduction across polyglot live sessions, up to 98.4\% reduction and 43.1$\times$ lower cached API cost at scale, 100.0\% lossless drill-down recoverability, and 100.0\% F1 on deterministic thrashing detection. All source code, MCP integrations, and reproducible benchmark scripts are publicly released under the MIT license at \url{https://github.com/toddsky04-alt/noecho}.
+
+\balance
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

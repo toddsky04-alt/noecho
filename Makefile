@@ -4,7 +4,7 @@ COMMIT   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo "dev")
 DATE     ?= $(shell date -u +"%Y-%m-%dT%H:%M:%SZ")
 LDFLAGS  := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 
-.PHONY: build test bench vet fmt clean install demo dist
+.PHONY: build test bench eval paper vet fmt clean install demo dist
 
 build:
 	@mkdir -p bin
@@ -18,6 +18,13 @@ test:
 
 bench:
 	go test -bench=. -benchmem ./...
+
+eval:
+	go run ./cmd/noecho-bench --out eval/results
+	/usr/bin/python3 scripts/gen_figures.py eval/results/benchmark_results.json paper/figures
+
+paper: eval
+	cd paper && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex && cp main.pdf noecho_paper.pdf && tar -czf arxiv_bundle.tar.gz main.tex main.bbl references.bib figures/*.pdf
 
 vet:
 	go vet ./...
@@ -37,4 +44,4 @@ dist:
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o dist/$(BINARY)-windows-amd64.exe ./cmd/noecho
 
 clean:
-	rm -rf bin dist coverage.out
+	rm -rf bin dist coverage.out paper/*.aux paper/*.log paper/*.out paper/*.blg paper/main.pdf

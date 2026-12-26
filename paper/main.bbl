@@ -1,0 +1,87 @@
+\begin{thebibliography}{10}
+
+\bibitem{fu2026cacheeng}
+Tianyu Fu, Ruoxi Wang, Zihan Min, Zhongqi Ren, Zhihao Li, Tengxuan Liu, Shengxu
+  Mu, Hanling Zhang, and Yu~Wang.
+\newblock Cache engineering for agents.
+\newblock {\em arXiv preprint arXiv:2610.28577}, 2026.
+
+\bibitem{hao2026far}
+Haoran Hao, Shahram~Najam Syed, Jeffrey Ichnowski, and Jeff Schneider.
+\newblock {FAR}: Failure-aware retry for test-time recovery and continual
+  policy improvement.
+\newblock {\em arXiv preprint arXiv:2607.01111}, 2026.
+
+\bibitem{he2026pivotopd}
+Yinghui He, Yapei Chang, Khushi Bhardwaj, Daniele Molinari, Tugrul Konuk, Jan
+  Kautz, and Ali Hatamizadeh.
+\newblock {PivotOPD}: Learning to recover from pivotal mistakes in multi-turn
+  agents.
+\newblock {\em arXiv preprint arXiv:2609.40285}, 2026.
+
+\bibitem{jiang2023llmlingua}
+Huiqiang Jiang, Qianhui Wu, Chin-Yew Lin, Yuqing Yang, and Lili Qiu.
+\newblock {LLMLingua}: Compressing prompts for accelerated inference of large
+  language models.
+\newblock In {\em Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 13358--13376, 2023.
+
+\bibitem{kwon2023vllm}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
+  Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In {\em Proceedings of the 29th Symposium on Operating Systems
+  Principles (SOSP)}, pages 611--626, 2023.
+
+\bibitem{liu2024lost}
+Nelson~F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua,
+  Fabio Petroni, and Percy Liang.
+\newblock Lost in the middle: How language models use long contexts.
+\newblock {\em Transactions of the Association for Computational Linguistics
+  (TACL)}, 12:157--173, 2024.
+
+\bibitem{lumer2026dontbreak}
+Elias Lumer, Faheem Nizar, Akshaya Jangiti, Kevin Frank, Anmol Gulati, Mandar
+  Phadate, and Vamse~Kumar Subbiah.
+\newblock Don't break the cache: An evaluation of prompt caching for
+  long-horizon agentic tasks.
+\newblock {\em arXiv preprint arXiv:2601.06007}, 2026.
+
+\bibitem{pan2024llmlingua2}
+Zhuoshi Pan, Qianhui Wu, Huiqiang Jiang, Menglin Xia, Xufang Luo, Jue Zhang,
+  Qingwei Lin, Victor R{\"u}hle, Yuqing Yang, Chin-Yew Lin, H.~Vicky Zhao, Lili
+  Qiu, and Dongmei Zhang.
+\newblock {LLMLingua-2}: Data distillation for efficient and faithful
+  task-agnostic prompt compression.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  ACL 2024}, pages 963--981, 2024.
+
+\bibitem{song2026capc}
+Yan Song.
+\newblock Cache-aware prompt compression: A two-tier cost model for {LLM} {API}
+  caching.
+\newblock {\em arXiv preprint arXiv:2607.15516}, 2026.
+
+\bibitem{woo2026sameerror}
+Sunghyeun Woo, Javier Conde, and Pedro Reviriego.
+\newblock Same error, different recovery: How delivery changes {LLM} agent
+  behavior.
+\newblock {\em arXiv preprint arXiv:2611.11581}, 2026.
+
+\bibitem{yang2024sweagent}
+John Yang, Carlos~E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao,
+  Karthik Narasimhan, and Ofir Press.
+\newblock {SWE-agent}: Agent-computer interfaces enable automated software
+  engineering.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  volume~37, pages 50528--50652, 2024.
+
+\bibitem{yao2023react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+  and Yuan Cao.
+\newblock {ReAct}: Synergizing reasoning and acting in language models.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2023.
+
+\end{thebibliography}

@@ -4,7 +4,7 @@
 
 `noecho`는 AI 코딩 에이전트(Claude Code, Cursor, Codex, Antigravity, Windsurf, OpenCode 및 모든 MCP 클라이언트)를 위한 **의존성 0개의 상태 기반 시맨틱 델타 엔진 & 안티-스래싱(Anti-Thrash) 회로 차단기**입니다.
 
-[English README](README.md)
+[English README](README.md) · [영문 논문 PDF](paper/noecho_paper.pdf) · [한국어 논문 요약 & arXiv 제출 가이드](paper/PAPER.ko.md) · [재현 실험 요약](eval/results/SUMMARY.md)
 
 ---
 

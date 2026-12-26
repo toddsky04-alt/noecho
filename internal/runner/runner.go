@@ -62,6 +62,7 @@ type Outcome struct {
 	Rendered      string
 	Alerts        []delta.Alert
 	Delta         delta.Result
+	Metrics       delta.TrajectoryMetrics
 }
 
 // Engine coordinates Store, execution, workspace fingerprinting, parsing, and delta rendering.
@@ -256,10 +257,12 @@ func (e *Engine) process(st *store.SessionState, wsHash string, opts IngestOptio
 	}
 
 	runNum := hist.TotalRuns + 1
-	items := delta.AssignDrillIDs(st, opts.CommandKey, runNum, parsed.Items, cleaned)
+	items, rawDrillID := delta.AssignDrillIDs(st, opts.CommandKey, runNum, parsed.Items, cleaned)
 	diagHash := delta.ComputeDiagSetHash(items)
 	dRes := delta.ComputeDelta(prev, items)
 	alerts := delta.AnalyzeLoop(hist, wsHash, diagHash, parsed.FailedCount, opts.ExitCode)
+	changedFiles := DirtyWorkspaceFiles(opts.Workspace)
+	metrics := delta.ComputeMetrics(prev, items, dRes, changedFiles)
 
 	rendered := delta.Render(dRes, alerts, delta.RenderOptions{
 		RunNumber:    runNum,
@@ -271,6 +274,8 @@ func (e *Engine) process(st *store.SessionState, wsHash string, opts IngestOptio
 		WarningCount: parsed.WarningCount,
 		RawTokens:    rawTok,
 		Full:         opts.Full,
+		ChangedFiles: changedFiles,
+		RawDrillID:   rawDrillID,
 	})
 	emittedTok := tokens.Estimate(rendered)
 	savedTok := maxZero(rawTok - emittedTok)
@@ -324,7 +329,39 @@ func (e *Engine) process(st *store.SessionState, wsHash string, opts IngestOptio
 		Rendered:      rendered,
 		Alerts:        alerts,
 		Delta:         dRes,
+		Metrics:       metrics,
 	}, nil
+}
+
+// DirtyWorkspaceFiles returns the list of modified/untracked files in a git workspace
+// for causal edit-to-failure attribution. Returns nil for non-git workspaces.
+func DirtyWorkspaceFiles(dir string) []string {
+	if dir == "" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 1000*time.Millisecond)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "git", "status", "--porcelain=v1", "-uall")
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	if err != nil {
+		return nil
+	}
+	var files []string
+	for _, line := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
+		if len(line) < 4 {
+			continue
+		}
+		rel := strings.TrimSpace(line[3:])
+		if idx := strings.Index(rel, " -> "); idx >= 0 {
+			rel = rel[idx+4:]
+		}
+		rel = strings.Trim(rel, `"`)
+		if rel != "" {
+			files = append(files, rel)
+		}
+	}
+	return files
 }
 
 // NormalizeCommandKey collapses whitespace so equivalent invocations share state.

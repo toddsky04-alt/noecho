@@ -27,11 +27,16 @@ func TestMCPProtocolEndToEnd(t *testing.T) {
 		Version:   "0.1.0-test",
 	}
 
+	sampleJSON, err := json.Marshal(sample)
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	reqs := []string{
 		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}`,
 		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
 		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
-		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"delta_read","arguments":{"path":"` + sample + `","outline":true}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"delta_read","arguments":{"path":` + string(sampleJSON) + `,"outline":true}}}`,
 		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"delta_run","arguments":{"command":"echo ok"}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"delta_status","arguments":{}}}`,
 	}

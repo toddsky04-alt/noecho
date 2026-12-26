@@ -1,0 +1,3642 @@
+{
+  "generated_at": "2026-12-26T20:45:02Z",
+  "go_version": "go version go1.24.3 linux/amd64",
+  "study1_scaling": {
+    "system_prefix_tokens": 4000,
+    "assistant_overhead_per_turn": 180,
+    "rows": [
+      {
+        "initial_failures": 4,
+        "traceback_lines": 10,
+        "fix_per_turn": 2,
+        "turns": 2,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 4121,
+            "cumulative_input_tokens": 15028,
+            "final_context_tokens": 8481,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4121,
+                "final_context_tokens": 8481,
+                "cumulative_input_tokens": 15028,
+                "uncached_write_tokens": 8481,
+                "cached_read_tokens": 6547,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.57,
+                "uncached_cost_usd": 0.045084,
+                "cached_cost_usd": 0.03376785
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4121,
+                "final_context_tokens": 8481,
+                "cumulative_input_tokens": 15028,
+                "uncached_write_tokens": 8481,
+                "cached_read_tokens": 6547,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.57,
+                "uncached_cost_usd": 0.037570000000000006,
+                "cached_cost_usd": 0.029386250000000003
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4121,
+                "final_context_tokens": 8481,
+                "cumulative_input_tokens": 15028,
+                "uncached_write_tokens": 8481,
+                "cached_read_tokens": 6547,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.57,
+                "uncached_cost_usd": 0.018785000000000003,
+                "cached_cost_usd": 0.0126471875
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 2230,
+            "cumulative_input_tokens": 12208,
+            "final_context_tokens": 6590,
+            "emitted_savings_pct": 45.89,
+            "context_savings_pct": 18.76,
+            "avg_latency_us": 115,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 2230,
+                "final_context_tokens": 6590,
+                "cumulative_input_tokens": 12208,
+                "uncached_write_tokens": 6590,
+                "cached_read_tokens": 5618,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 46.02,
+                "uncached_cost_usd": 0.036624000000000004,
+                "cached_cost_usd": 0.0263979
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 2230,
+                "final_context_tokens": 6590,
+                "cumulative_input_tokens": 12208,
+                "uncached_write_tokens": 6590,
+                "cached_read_tokens": 5618,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 46.02,
+                "uncached_cost_usd": 0.030520000000000002,
+                "cached_cost_usd": 0.0234975
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 2230,
+                "final_context_tokens": 6590,
+                "cumulative_input_tokens": 12208,
+                "uncached_write_tokens": 6590,
+                "cached_read_tokens": 5618,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 46.02,
+                "uncached_cost_usd": 0.015260000000000001,
+                "cached_cost_usd": 0.009993125
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 4121,
+            "cumulative_input_tokens": 15028,
+            "final_context_tokens": 8481,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4121,
+                "final_context_tokens": 8481,
+                "cumulative_input_tokens": 15028,
+                "uncached_write_tokens": 8481,
+                "cached_read_tokens": 6547,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.57,
+                "uncached_cost_usd": 0.045084,
+                "cached_cost_usd": 0.03376785
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4121,
+                "final_context_tokens": 8481,
+                "cumulative_input_tokens": 15028,
+                "uncached_write_tokens": 8481,
+                "cached_read_tokens": 6547,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.57,
+                "uncached_cost_usd": 0.037570000000000006,
+                "cached_cost_usd": 0.029386250000000003
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4121,
+                "final_context_tokens": 8481,
+                "cumulative_input_tokens": 15028,
+                "uncached_write_tokens": 8481,
+                "cached_read_tokens": 6547,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.57,
+                "uncached_cost_usd": 0.018785000000000003,
+                "cached_cost_usd": 0.0126471875
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 1276,
+            "cumulative_input_tokens": 10877,
+            "final_context_tokens": 5636,
+            "emitted_savings_pct": 69.04,
+            "context_savings_pct": 27.62,
+            "avg_latency_us": 8139.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 1276,
+                "final_context_tokens": 5636,
+                "cumulative_input_tokens": 10877,
+                "uncached_write_tokens": 5636,
+                "cached_read_tokens": 5241,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.18,
+                "uncached_cost_usd": 0.032631,
+                "cached_cost_usd": 0.022707300000000003
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 1276,
+                "final_context_tokens": 5636,
+                "cumulative_input_tokens": 10877,
+                "uncached_write_tokens": 5636,
+                "cached_read_tokens": 5241,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.18,
+                "uncached_cost_usd": 0.0271925,
+                "cached_cost_usd": 0.020641250000000003
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 1276,
+                "final_context_tokens": 5636,
+                "cumulative_input_tokens": 10877,
+                "uncached_write_tokens": 5636,
+                "cached_read_tokens": 5241,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.18,
+                "uncached_cost_usd": 0.01359625,
+                "cached_cost_usd": 0.008682812500000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 8,
+        "traceback_lines": 10,
+        "fix_per_turn": 2,
+        "turns": 4,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 11026,
+            "cumulative_input_tokens": 48427,
+            "final_context_tokens": 15746,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 11026,
+                "final_context_tokens": 15746,
+                "cumulative_input_tokens": 48427,
+                "uncached_write_tokens": 15746,
+                "cached_read_tokens": 32681,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.49,
+                "uncached_cost_usd": 0.145281,
+                "cached_cost_usd": 0.06885179999999999
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 11026,
+                "final_context_tokens": 15746,
+                "cumulative_input_tokens": 48427,
+                "uncached_write_tokens": 15746,
+                "cached_read_tokens": 32681,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.49,
+                "uncached_cost_usd": 0.12106750000000001,
+                "cached_cost_usd": 0.08021625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 11026,
+                "final_context_tokens": 15746,
+                "cumulative_input_tokens": 48427,
+                "uncached_write_tokens": 15746,
+                "cached_read_tokens": 32681,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.49,
+                "uncached_cost_usd": 0.060533750000000004,
+                "cached_cost_usd": 0.029895312500000003
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 7044,
+            "cumulative_input_tokens": 38640,
+            "final_context_tokens": 11764,
+            "emitted_savings_pct": 36.11,
+            "context_savings_pct": 20.21,
+            "avg_latency_us": 291.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 7044,
+                "final_context_tokens": 11764,
+                "cumulative_input_tokens": 38640,
+                "uncached_write_tokens": 11764,
+                "cached_read_tokens": 26876,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 69.55,
+                "uncached_cost_usd": 0.11592000000000001,
+                "cached_cost_usd": 0.052177799999999996
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 7044,
+                "final_context_tokens": 11764,
+                "cumulative_input_tokens": 38640,
+                "uncached_write_tokens": 11764,
+                "cached_read_tokens": 26876,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 69.55,
+                "uncached_cost_usd": 0.0966,
+                "cached_cost_usd": 0.063005
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 7044,
+                "final_context_tokens": 11764,
+                "cumulative_input_tokens": 38640,
+                "uncached_write_tokens": 11764,
+                "cached_read_tokens": 26876,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 69.55,
+                "uncached_cost_usd": 0.0483,
+                "cached_cost_usd": 0.023103750000000003
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 11026,
+            "cumulative_input_tokens": 38119,
+            "final_context_tokens": 9078,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 21.29,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 11026,
+                "final_context_tokens": 9078,
+                "cumulative_input_tokens": 38119,
+                "uncached_write_tokens": 22264,
+                "cached_read_tokens": 15855,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 41.59,
+                "uncached_cost_usd": 0.114357,
+                "cached_cost_usd": 0.0882465
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 11026,
+                "final_context_tokens": 9078,
+                "cumulative_input_tokens": 38119,
+                "uncached_write_tokens": 22264,
+                "cached_read_tokens": 15855,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 41.59,
+                "uncached_cost_usd": 0.09529750000000001,
+                "cached_cost_usd": 0.07547875000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 11026,
+                "final_context_tokens": 9078,
+                "cumulative_input_tokens": 38119,
+                "uncached_write_tokens": 22264,
+                "cached_read_tokens": 15855,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 41.59,
+                "uncached_cost_usd": 0.047648750000000004,
+                "cached_cost_usd": 0.0327846875
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 2503,
+            "cumulative_input_tokens": 26258,
+            "final_context_tokens": 7223,
+            "emitted_savings_pct": 77.3,
+            "context_savings_pct": 45.78,
+            "avg_latency_us": 8698,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 2503,
+                "final_context_tokens": 7223,
+                "cumulative_input_tokens": 26258,
+                "uncached_write_tokens": 7223,
+                "cached_read_tokens": 19035,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 72.49,
+                "uncached_cost_usd": 0.078774,
+                "cached_cost_usd": 0.03279675
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 2503,
+                "final_context_tokens": 7223,
+                "cumulative_input_tokens": 26258,
+                "uncached_write_tokens": 7223,
+                "cached_read_tokens": 19035,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 72.49,
+                "uncached_cost_usd": 0.06564500000000001,
+                "cached_cost_usd": 0.041851250000000007
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 2503,
+                "final_context_tokens": 7223,
+                "cumulative_input_tokens": 26258,
+                "uncached_write_tokens": 7223,
+                "cached_read_tokens": 19035,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 72.49,
+                "uncached_cost_usd": 0.032822500000000004,
+                "cached_cost_usd": 0.014977187500000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 16,
+        "traceback_lines": 10,
+        "fix_per_turn": 2,
+        "turns": 8,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 33188,
+            "cumulative_input_tokens": 213550,
+            "final_context_tokens": 38628,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 33188,
+                "final_context_tokens": 38628,
+                "cumulative_input_tokens": 213550,
+                "uncached_write_tokens": 38628,
+                "cached_read_tokens": 174922,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 81.91,
+                "uncached_cost_usd": 0.64065,
+                "cached_cost_usd": 0.1973316
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 33188,
+                "final_context_tokens": 38628,
+                "cumulative_input_tokens": 213550,
+                "uncached_write_tokens": 38628,
+                "cached_read_tokens": 174922,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 81.91,
+                "uncached_cost_usd": 0.533875,
+                "cached_cost_usd": 0.3152225
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 33188,
+                "final_context_tokens": 38628,
+                "cumulative_input_tokens": 213550,
+                "uncached_write_tokens": 38628,
+                "cached_read_tokens": 174922,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 81.91,
+                "uncached_cost_usd": 0.2669375,
+                "cached_cost_usd": 0.10294812500000002
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 24427,
+            "cumulative_input_tokens": 175541,
+            "final_context_tokens": 29867,
+            "emitted_savings_pct": 26.4,
+            "context_savings_pct": 17.8,
+            "avg_latency_us": 209.63,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 24427,
+                "final_context_tokens": 29867,
+                "cumulative_input_tokens": 175541,
+                "uncached_write_tokens": 29867,
+                "cached_read_tokens": 145674,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.99,
+                "uncached_cost_usd": 0.5266230000000001,
+                "cached_cost_usd": 0.15570345000000002
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 24427,
+                "final_context_tokens": 29867,
+                "cumulative_input_tokens": 175541,
+                "uncached_write_tokens": 29867,
+                "cached_read_tokens": 145674,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.99,
+                "uncached_cost_usd": 0.43885250000000003,
+                "cached_cost_usd": 0.25676000000000004
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 24427,
+                "final_context_tokens": 29867,
+                "cumulative_input_tokens": 175541,
+                "uncached_write_tokens": 29867,
+                "cached_read_tokens": 145674,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.99,
+                "uncached_cost_usd": 0.21942625000000002,
+                "cached_cost_usd": 0.08285687500000001
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 33188,
+            "cumulative_input_tokens": 103586,
+            "final_context_tokens": 10272,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 51.49,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 33188,
+                "final_context_tokens": 10272,
+                "cumulative_input_tokens": 103586,
+                "uncached_write_tokens": 69114,
+                "cached_read_tokens": 34472,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 33.28,
+                "uncached_cost_usd": 0.31075800000000003,
+                "cached_cost_usd": 0.2695191
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 33188,
+                "final_context_tokens": 10272,
+                "cumulative_input_tokens": 103586,
+                "uncached_write_tokens": 69114,
+                "cached_read_tokens": 34472,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 33.28,
+                "uncached_cost_usd": 0.258965,
+                "cached_cost_usd": 0.215875
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 33188,
+                "final_context_tokens": 10272,
+                "cumulative_input_tokens": 103586,
+                "uncached_write_tokens": 69114,
+                "cached_read_tokens": 34472,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 33.28,
+                "uncached_cost_usd": 0.1294825,
+                "cached_cost_usd": 0.097165
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 4473,
+            "cumulative_input_tokens": 65116,
+            "final_context_tokens": 9913,
+            "emitted_savings_pct": 86.52,
+            "context_savings_pct": 69.51,
+            "avg_latency_us": 11112.13,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 4473,
+                "final_context_tokens": 9913,
+                "cumulative_input_tokens": 65116,
+                "uncached_write_tokens": 9913,
+                "cached_read_tokens": 55203,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 84.78,
+                "uncached_cost_usd": 0.195348,
+                "cached_cost_usd": 0.05373465
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 4473,
+                "final_context_tokens": 9913,
+                "cumulative_input_tokens": 65116,
+                "uncached_write_tokens": 9913,
+                "cached_read_tokens": 55203,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 84.78,
+                "uncached_cost_usd": 0.16279000000000002,
+                "cached_cost_usd": 0.09378625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 4473,
+                "final_context_tokens": 9913,
+                "cumulative_input_tokens": 65116,
+                "uncached_write_tokens": 9913,
+                "cached_read_tokens": 55203,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 84.78,
+                "uncached_cost_usd": 0.08139500000000001,
+                "cached_cost_usd": 0.029642187500000004
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 32,
+        "traceback_lines": 10,
+        "fix_per_turn": 2,
+        "turns": 16,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 110928,
+            "cumulative_input_tokens": 1239620,
+            "final_context_tokens": 117808,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 110928,
+                "final_context_tokens": 117808,
+                "cumulative_input_tokens": 1239620,
+                "uncached_write_tokens": 117808,
+                "cached_read_tokens": 1121812,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.5,
+                "uncached_cost_usd": 3.7188600000000003,
+                "cached_cost_usd": 0.7783236
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 110928,
+                "final_context_tokens": 117808,
+                "cumulative_input_tokens": 1239620,
+                "uncached_write_tokens": 117808,
+                "cached_read_tokens": 1121812,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.5,
+                "uncached_cost_usd": 3.09905,
+                "cached_cost_usd": 1.6967850000000002
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 110928,
+                "final_context_tokens": 117808,
+                "cumulative_input_tokens": 1239620,
+                "uncached_write_tokens": 117808,
+                "cached_read_tokens": 1121812,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.5,
+                "uncached_cost_usd": 1.549525,
+                "cached_cost_usd": 0.49782625
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 90212,
+            "cumulative_input_tokens": 1074995,
+            "final_context_tokens": 97092,
+            "emitted_savings_pct": 18.68,
+            "context_savings_pct": 13.28,
+            "avg_latency_us": 308.13,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 90212,
+                "final_context_tokens": 97092,
+                "cumulative_input_tokens": 1074995,
+                "uncached_write_tokens": 97092,
+                "cached_read_tokens": 977903,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.97,
+                "uncached_cost_usd": 3.224985,
+                "cached_cost_usd": 0.6574658999999999
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 90212,
+                "final_context_tokens": 97092,
+                "cumulative_input_tokens": 1074995,
+                "uncached_write_tokens": 97092,
+                "cached_read_tokens": 977903,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.97,
+                "uncached_cost_usd": 2.6874875,
+                "cached_cost_usd": 1.4651087500000002
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 90212,
+                "final_context_tokens": 97092,
+                "cumulative_input_tokens": 1074995,
+                "uncached_write_tokens": 97092,
+                "cached_read_tokens": 977903,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.97,
+                "uncached_cost_usd": 1.34374375,
+                "cached_cost_usd": 0.4269596875
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 110928,
+            "cumulative_input_tokens": 311672,
+            "final_context_tokens": 12661,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 74.86,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 110928,
+                "final_context_tokens": 12661,
+                "cumulative_input_tokens": 311672,
+                "uncached_write_tokens": 239965,
+                "cached_read_tokens": 71707,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 23.01,
+                "uncached_cost_usd": 0.9350160000000001,
+                "cached_cost_usd": 0.92138085
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 110928,
+                "final_context_tokens": 12661,
+                "cumulative_input_tokens": 311672,
+                "uncached_write_tokens": 239965,
+                "cached_read_tokens": 71707,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 23.01,
+                "uncached_cost_usd": 0.7791800000000001,
+                "cached_cost_usd": 0.68954625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 110928,
+                "final_context_tokens": 12661,
+                "cumulative_input_tokens": 311672,
+                "uncached_write_tokens": 239965,
+                "cached_read_tokens": 71707,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 23.01,
+                "uncached_cost_usd": 0.38959000000000005,
+                "cached_cost_usd": 0.3223646875
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 8801,
+            "cumulative_input_tokens": 182992,
+            "final_context_tokens": 15681,
+            "emitted_savings_pct": 92.07,
+            "context_savings_pct": 85.24,
+            "avg_latency_us": 24001.25,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 8801,
+                "final_context_tokens": 15681,
+                "cumulative_input_tokens": 182992,
+                "uncached_write_tokens": 15681,
+                "cached_read_tokens": 167311,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.43,
+                "uncached_cost_usd": 0.548976,
+                "cached_cost_usd": 0.10899705000000003
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 8801,
+                "final_context_tokens": 15681,
+                "cumulative_input_tokens": 182992,
+                "uncached_write_tokens": 15681,
+                "cached_read_tokens": 167311,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.43,
+                "uncached_cost_usd": 0.45748000000000005,
+                "cached_cost_usd": 0.24834125
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 8801,
+                "final_context_tokens": 15681,
+                "cumulative_input_tokens": 182992,
+                "uncached_write_tokens": 15681,
+                "cached_read_tokens": 167311,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.43,
+                "uncached_cost_usd": 0.22874000000000003,
+                "cached_cost_usd": 0.07188593750000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 64,
+        "traceback_lines": 10,
+        "fix_per_turn": 2,
+        "turns": 32,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 400064,
+            "cumulative_input_tokens": 8495000,
+            "final_context_tokens": 409824,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 400064,
+                "final_context_tokens": 409824,
+                "cumulative_input_tokens": 8495000,
+                "uncached_write_tokens": 409824,
+                "cached_read_tokens": 8085176,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.18,
+                "uncached_cost_usd": 25.485,
+                "cached_cost_usd": 3.9623928000000004
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 400064,
+                "final_context_tokens": 409824,
+                "cumulative_input_tokens": 8495000,
+                "uncached_write_tokens": 409824,
+                "cached_read_tokens": 8085176,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.18,
+                "uncached_cost_usd": 21.2375,
+                "cached_cost_usd": 11.13103
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 400064,
+                "final_context_tokens": 409824,
+                "cumulative_input_tokens": 8495000,
+                "uncached_write_tokens": 409824,
+                "cached_read_tokens": 8085176,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.18,
+                "uncached_cost_usd": 10.61875,
+                "cached_cost_usd": 3.0388975
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 345852,
+            "cumulative_input_tokens": 7692446,
+            "final_context_tokens": 355612,
+            "emitted_savings_pct": 13.55,
+            "context_savings_pct": 9.45,
+            "avg_latency_us": 685.84,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 345852,
+                "final_context_tokens": 355612,
+                "cumulative_input_tokens": 7692446,
+                "uncached_write_tokens": 355612,
+                "cached_read_tokens": 7336834,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 23.077338,
+                "cached_cost_usd": 3.5345951999999996
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 345852,
+                "final_context_tokens": 355612,
+                "cumulative_input_tokens": 7692446,
+                "uncached_write_tokens": 355612,
+                "cached_read_tokens": 7336834,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 19.231115000000003,
+                "cached_cost_usd": 10.0600725
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 345852,
+                "final_context_tokens": 355612,
+                "cumulative_input_tokens": 7692446,
+                "uncached_write_tokens": 355612,
+                "cached_read_tokens": 7336834,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 9.615557500000001,
+                "cached_cost_usd": 2.737275625
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 400064,
+            "cumulative_input_tokens": 1036435,
+            "final_context_tokens": 17439,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 87.8,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 400064,
+                "final_context_tokens": 17439,
+                "cumulative_input_tokens": 1036435,
+                "uncached_write_tokens": 890259,
+                "cached_read_tokens": 146176,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 14.1,
+                "uncached_cost_usd": 3.109305,
+                "cached_cost_usd": 3.3823240500000002
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 400064,
+                "final_context_tokens": 17439,
+                "cumulative_input_tokens": 1036435,
+                "uncached_write_tokens": 890259,
+                "cached_read_tokens": 146176,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 14.1,
+                "uncached_cost_usd": 2.5910875000000004,
+                "cached_cost_usd": 2.4083675
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 400064,
+                "final_context_tokens": 17439,
+                "cumulative_input_tokens": 1036435,
+                "uncached_write_tokens": 890259,
+                "cached_read_tokens": 146176,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 14.1,
+                "uncached_cost_usd": 1.2955437500000002,
+                "cached_cost_usd": 1.1585037500000002
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 18993,
+            "cumulative_input_tokens": 607992,
+            "final_context_tokens": 28753,
+            "emitted_savings_pct": 95.25,
+            "context_savings_pct": 92.84,
+            "avg_latency_us": 49785.44,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 18993,
+                "final_context_tokens": 28753,
+                "cumulative_input_tokens": 607992,
+                "uncached_write_tokens": 28753,
+                "cached_read_tokens": 579239,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.27,
+                "uncached_cost_usd": 1.823976,
+                "cached_cost_usd": 0.28159544999999997
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 18993,
+                "final_context_tokens": 28753,
+                "cumulative_input_tokens": 607992,
+                "uncached_write_tokens": 28753,
+                "cached_read_tokens": 579239,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.27,
+                "uncached_cost_usd": 1.51998,
+                "cached_cost_usd": 0.7959312500000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 18993,
+                "final_context_tokens": 28753,
+                "cumulative_input_tokens": 607992,
+                "uncached_write_tokens": 28753,
+                "cached_read_tokens": 579239,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.27,
+                "uncached_cost_usd": 0.75999,
+                "cached_cost_usd": 0.2169534375
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 4,
+        "traceback_lines": 25,
+        "fix_per_turn": 2,
+        "turns": 2,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 6187,
+            "cumulative_input_tokens": 18471,
+            "final_context_tokens": 10547,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 6187,
+                "final_context_tokens": 10547,
+                "cumulative_input_tokens": 18471,
+                "uncached_write_tokens": 10547,
+                "cached_read_tokens": 7924,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.9,
+                "uncached_cost_usd": 0.055413000000000004,
+                "cached_cost_usd": 0.04192845
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 6187,
+                "final_context_tokens": 10547,
+                "cumulative_input_tokens": 18471,
+                "uncached_write_tokens": 10547,
+                "cached_read_tokens": 7924,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.9,
+                "uncached_cost_usd": 0.0461775,
+                "cached_cost_usd": 0.036272500000000006
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 6187,
+                "final_context_tokens": 10547,
+                "cumulative_input_tokens": 18471,
+                "uncached_write_tokens": 10547,
+                "cached_read_tokens": 7924,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.9,
+                "uncached_cost_usd": 0.02308875,
+                "cached_cost_usd": 0.01566
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 4295,
+            "cumulative_input_tokens": 15650,
+            "final_context_tokens": 8655,
+            "emitted_savings_pct": 30.58,
+            "context_savings_pct": 15.27,
+            "avg_latency_us": 140.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4295,
+                "final_context_tokens": 8655,
+                "cumulative_input_tokens": 15650,
+                "uncached_write_tokens": 8655,
+                "cached_read_tokens": 6995,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 44.7,
+                "uncached_cost_usd": 0.04695,
+                "cached_cost_usd": 0.03455475
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4295,
+                "final_context_tokens": 8655,
+                "cumulative_input_tokens": 15650,
+                "uncached_write_tokens": 8655,
+                "cached_read_tokens": 6995,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 44.7,
+                "uncached_cost_usd": 0.039125,
+                "cached_cost_usd": 0.030381250000000002
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 4295,
+                "final_context_tokens": 8655,
+                "cumulative_input_tokens": 15650,
+                "uncached_write_tokens": 8655,
+                "cached_read_tokens": 6995,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 44.7,
+                "uncached_cost_usd": 0.0195625,
+                "cached_cost_usd": 0.0130046875
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 6187,
+            "cumulative_input_tokens": 18471,
+            "final_context_tokens": 10547,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 6187,
+                "final_context_tokens": 10547,
+                "cumulative_input_tokens": 18471,
+                "uncached_write_tokens": 10547,
+                "cached_read_tokens": 7924,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.9,
+                "uncached_cost_usd": 0.055413000000000004,
+                "cached_cost_usd": 0.04192845
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 6187,
+                "final_context_tokens": 10547,
+                "cumulative_input_tokens": 18471,
+                "uncached_write_tokens": 10547,
+                "cached_read_tokens": 7924,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.9,
+                "uncached_cost_usd": 0.0461775,
+                "cached_cost_usd": 0.036272500000000006
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 6187,
+                "final_context_tokens": 10547,
+                "cumulative_input_tokens": 18471,
+                "uncached_write_tokens": 10547,
+                "cached_read_tokens": 7924,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.9,
+                "uncached_cost_usd": 0.02308875,
+                "cached_cost_usd": 0.01566
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 2653,
+            "cumulative_input_tokens": 13631,
+            "final_context_tokens": 7013,
+            "emitted_savings_pct": 57.12,
+            "context_savings_pct": 26.2,
+            "avg_latency_us": 9345.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 2653,
+                "final_context_tokens": 7013,
+                "cumulative_input_tokens": 13631,
+                "uncached_write_tokens": 7013,
+                "cached_read_tokens": 6618,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.55,
+                "uncached_cost_usd": 0.040893,
+                "cached_cost_usd": 0.028284149999999997
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 2653,
+                "final_context_tokens": 7013,
+                "cumulative_input_tokens": 13631,
+                "uncached_write_tokens": 7013,
+                "cached_read_tokens": 6618,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.55,
+                "uncached_cost_usd": 0.034077500000000004,
+                "cached_cost_usd": 0.025805
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 2653,
+                "final_context_tokens": 7013,
+                "cumulative_input_tokens": 13631,
+                "uncached_write_tokens": 7013,
+                "cached_read_tokens": 6618,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.55,
+                "uncached_cost_usd": 0.017038750000000002,
+                "cached_cost_usd": 0.010834375
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 8,
+        "traceback_lines": 25,
+        "fix_per_turn": 2,
+        "turns": 4,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 17910,
+            "cumulative_input_tokens": 69080,
+            "final_context_tokens": 22630,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 17910,
+                "final_context_tokens": 22630,
+                "cumulative_input_tokens": 69080,
+                "uncached_write_tokens": 22630,
+                "cached_read_tokens": 46450,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.24,
+                "uncached_cost_usd": 0.20724,
+                "cached_cost_usd": 0.0987975
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 17910,
+                "final_context_tokens": 22630,
+                "cumulative_input_tokens": 69080,
+                "uncached_write_tokens": 22630,
+                "cached_read_tokens": 46450,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.24,
+                "uncached_cost_usd": 0.17270000000000002,
+                "cached_cost_usd": 0.1146375
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 17910,
+                "final_context_tokens": 22630,
+                "cumulative_input_tokens": 69080,
+                "uncached_write_tokens": 22630,
+                "cached_read_tokens": 46450,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.24,
+                "uncached_cost_usd": 0.08635000000000001,
+                "cached_cost_usd": 0.042803125000000004
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 13929,
+            "cumulative_input_tokens": 59296,
+            "final_context_tokens": 18649,
+            "emitted_savings_pct": 22.23,
+            "context_savings_pct": 14.16,
+            "avg_latency_us": 401.75,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 13929,
+                "final_context_tokens": 18649,
+                "cumulative_input_tokens": 59296,
+                "uncached_write_tokens": 18649,
+                "cached_read_tokens": 40647,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 68.55,
+                "uncached_cost_usd": 0.17788800000000002,
+                "cached_cost_usd": 0.08212785
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 13929,
+                "final_context_tokens": 18649,
+                "cumulative_input_tokens": 59296,
+                "uncached_write_tokens": 18649,
+                "cached_read_tokens": 40647,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 68.55,
+                "uncached_cost_usd": 0.14824,
+                "cached_cost_usd": 0.09743125000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 13929,
+                "final_context_tokens": 18649,
+                "cumulative_input_tokens": 59296,
+                "uncached_write_tokens": 18649,
+                "cached_read_tokens": 40647,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 68.55,
+                "uncached_cost_usd": 0.07412,
+                "cached_cost_usd": 0.0360134375
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 17910,
+            "cumulative_input_tokens": 51199,
+            "final_context_tokens": 11143,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 25.88,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 17910,
+                "final_context_tokens": 11143,
+                "cumulative_input_tokens": 51199,
+                "uncached_write_tokens": 32590,
+                "cached_read_tokens": 18609,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 36.35,
+                "uncached_cost_usd": 0.153597,
+                "cached_cost_usd": 0.1277952
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 17910,
+                "final_context_tokens": 11143,
+                "cumulative_input_tokens": 51199,
+                "uncached_write_tokens": 32590,
+                "cached_read_tokens": 18609,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 36.35,
+                "uncached_cost_usd": 0.12799750000000001,
+                "cached_cost_usd": 0.10473625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 17910,
+                "final_context_tokens": 11143,
+                "cumulative_input_tokens": 51199,
+                "uncached_write_tokens": 32590,
+                "cached_read_tokens": 18609,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 36.35,
+                "uncached_cost_usd": 0.06399875000000001,
+                "cached_cost_usd": 0.046552812500000006
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 4568,
+            "cumulative_input_tokens": 34518,
+            "final_context_tokens": 9288,
+            "emitted_savings_pct": 74.49,
+            "context_savings_pct": 50.03,
+            "avg_latency_us": 11269.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 4568,
+                "final_context_tokens": 9288,
+                "cumulative_input_tokens": 34518,
+                "uncached_write_tokens": 9288,
+                "cached_read_tokens": 25230,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 73.09,
+                "uncached_cost_usd": 0.10355400000000001,
+                "cached_cost_usd": 0.042399
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 4568,
+                "final_context_tokens": 9288,
+                "cumulative_input_tokens": 34518,
+                "uncached_write_tokens": 9288,
+                "cached_read_tokens": 25230,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 73.09,
+                "uncached_cost_usd": 0.08629500000000001,
+                "cached_cost_usd": 0.05475750000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 4568,
+                "final_context_tokens": 9288,
+                "cumulative_input_tokens": 34518,
+                "uncached_write_tokens": 9288,
+                "cached_read_tokens": 25230,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 73.09,
+                "uncached_cost_usd": 0.043147500000000005,
+                "cached_cost_usd": 0.019494375
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 16,
+        "traceback_lines": 25,
+        "fix_per_turn": 2,
+        "turns": 8,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 57972,
+            "cumulative_input_tokens": 353996,
+            "final_context_tokens": 63412,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 57972,
+                "final_context_tokens": 63412,
+                "cumulative_input_tokens": 353996,
+                "uncached_write_tokens": 63412,
+                "cached_read_tokens": 290584,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.09,
+                "uncached_cost_usd": 1.061988,
+                "cached_cost_usd": 0.3249702
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 57972,
+                "final_context_tokens": 63412,
+                "cumulative_input_tokens": 353996,
+                "uncached_write_tokens": 63412,
+                "cached_read_tokens": 290584,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.09,
+                "uncached_cost_usd": 0.88499,
+                "cached_cost_usd": 0.52176
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 57972,
+                "final_context_tokens": 63412,
+                "cumulative_input_tokens": 353996,
+                "uncached_write_tokens": 63412,
+                "cached_read_tokens": 290584,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.09,
+                "uncached_cost_usd": 0.442495,
+                "cached_cost_usd": 0.17007250000000002
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 49213,
+            "cumulative_input_tokens": 315995,
+            "final_context_tokens": 54653,
+            "emitted_savings_pct": 15.11,
+            "context_savings_pct": 10.73,
+            "avg_latency_us": 411.25,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 49213,
+                "final_context_tokens": 54653,
+                "cumulative_input_tokens": 315995,
+                "uncached_write_tokens": 54653,
+                "cached_read_tokens": 261342,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.7,
+                "uncached_cost_usd": 0.9479850000000001,
+                "cached_cost_usd": 0.28335135
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 49213,
+                "final_context_tokens": 54653,
+                "cumulative_input_tokens": 315995,
+                "uncached_write_tokens": 54653,
+                "cached_read_tokens": 261342,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.7,
+                "uncached_cost_usd": 0.7899875000000001,
+                "cached_cost_usd": 0.46331000000000006
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 49213,
+                "final_context_tokens": 54653,
+                "cumulative_input_tokens": 315995,
+                "uncached_write_tokens": 54653,
+                "cached_read_tokens": 261342,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.7,
+                "uncached_cost_usd": 0.39499375000000003,
+                "cached_cost_usd": 0.149985625
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 57972,
+            "cumulative_input_tokens": 152466,
+            "final_context_tokens": 12337,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 56.93,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 57972,
+                "final_context_tokens": 12337,
+                "cumulative_input_tokens": 152466,
+                "uncached_write_tokens": 112486,
+                "cached_read_tokens": 39980,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 26.22,
+                "uncached_cost_usd": 0.457398,
+                "cached_cost_usd": 0.4338165
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 57972,
+                "final_context_tokens": 12337,
+                "cumulative_input_tokens": 152466,
+                "uncached_write_tokens": 112486,
+                "cached_read_tokens": 39980,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 26.22,
+                "uncached_cost_usd": 0.38116500000000003,
+                "cached_cost_usd": 0.33119000000000004
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 57972,
+                "final_context_tokens": 12337,
+                "cumulative_input_tokens": 152466,
+                "uncached_write_tokens": 112486,
+                "cached_read_tokens": 39980,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 26.22,
+                "uncached_cost_usd": 0.19058250000000002,
+                "cached_cost_usd": 0.15310125000000002
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 6538,
+            "cumulative_input_tokens": 81636,
+            "final_context_tokens": 11978,
+            "emitted_savings_pct": 88.72,
+            "context_savings_pct": 76.94,
+            "avg_latency_us": 16849.13,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 6538,
+                "final_context_tokens": 11978,
+                "cumulative_input_tokens": 81636,
+                "uncached_write_tokens": 11978,
+                "cached_read_tokens": 69658,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 85.33,
+                "uncached_cost_usd": 0.24490800000000001,
+                "cached_cost_usd": 0.0658149
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 6538,
+                "final_context_tokens": 11978,
+                "cumulative_input_tokens": 81636,
+                "uncached_write_tokens": 11978,
+                "cached_read_tokens": 69658,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 85.33,
+                "uncached_cost_usd": 0.20409000000000002,
+                "cached_cost_usd": 0.11701750000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 6538,
+                "final_context_tokens": 11978,
+                "cumulative_input_tokens": 81636,
+                "uncached_write_tokens": 11978,
+                "cached_read_tokens": 69658,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 85.33,
+                "uncached_cost_usd": 0.10204500000000001,
+                "cached_cost_usd": 0.036740625000000006
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 32,
+        "traceback_lines": 25,
+        "fix_per_turn": 2,
+        "turns": 16,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 204568,
+            "cumulative_input_tokens": 2269648,
+            "final_context_tokens": 211448,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 204568,
+                "final_context_tokens": 211448,
+                "cumulative_input_tokens": 2269648,
+                "uncached_write_tokens": 211448,
+                "cached_read_tokens": 2058200,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.68,
+                "uncached_cost_usd": 6.808944,
+                "cached_cost_usd": 1.41039
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 204568,
+                "final_context_tokens": 211448,
+                "cumulative_input_tokens": 2269648,
+                "uncached_write_tokens": 211448,
+                "cached_read_tokens": 2058200,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.68,
+                "uncached_cost_usd": 5.67412,
+                "cached_cost_usd": 3.10137
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 204568,
+                "final_context_tokens": 211448,
+                "cumulative_input_tokens": 2269648,
+                "uncached_write_tokens": 211448,
+                "cached_read_tokens": 2058200,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.68,
+                "uncached_cost_usd": 2.83706,
+                "cached_cost_usd": 0.9074975000000001
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 183848,
+            "cumulative_input_tokens": 2104989,
+            "final_context_tokens": 190728,
+            "emitted_savings_pct": 10.13,
+            "context_savings_pct": 7.25,
+            "avg_latency_us": 690.44,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 183848,
+                "final_context_tokens": 190728,
+                "cumulative_input_tokens": 2104989,
+                "uncached_write_tokens": 190728,
+                "cached_read_tokens": 1914261,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.94,
+                "uncached_cost_usd": 6.314967,
+                "cached_cost_usd": 1.2895083
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 183848,
+                "final_context_tokens": 190728,
+                "cumulative_input_tokens": 2104989,
+                "uncached_write_tokens": 190728,
+                "cached_read_tokens": 1914261,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.94,
+                "uncached_cost_usd": 5.2624725,
+                "cached_cost_usd": 2.86964625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 183848,
+                "final_context_tokens": 190728,
+                "cumulative_input_tokens": 2104989,
+                "uncached_write_tokens": 190728,
+                "cached_read_tokens": 1914261,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.94,
+                "uncached_cost_usd": 2.63123625,
+                "cached_cost_usd": 0.8366165625
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 204568,
+            "cumulative_input_tokens": 498263,
+            "final_context_tokens": 14727,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 78.05,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 204568,
+                "final_context_tokens": 14727,
+                "cumulative_input_tokens": 498263,
+                "uncached_write_tokens": 415540,
+                "cached_read_tokens": 82723,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 16.6,
+                "uncached_cost_usd": 1.4947890000000001,
+                "cached_cost_usd": 1.5830919
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 204568,
+                "final_context_tokens": 14727,
+                "cumulative_input_tokens": 498263,
+                "uncached_write_tokens": 415540,
+                "cached_read_tokens": 82723,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 16.6,
+                "uncached_cost_usd": 1.2456575,
+                "cached_cost_usd": 1.14225375
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 204568,
+                "final_context_tokens": 14727,
+                "cumulative_input_tokens": 498263,
+                "uncached_write_tokens": 415540,
+                "cached_read_tokens": 82723,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 16.6,
+                "uncached_cost_usd": 0.62282875,
+                "cached_cost_usd": 0.5452759375
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 10866,
+            "cumulative_input_tokens": 216032,
+            "final_context_tokens": 17746,
+            "emitted_savings_pct": 94.69,
+            "context_savings_pct": 90.48,
+            "avg_latency_us": 38001.75,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 10866,
+                "final_context_tokens": 17746,
+                "cumulative_input_tokens": 216032,
+                "uncached_write_tokens": 17746,
+                "cached_read_tokens": 198286,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.79,
+                "uncached_cost_usd": 0.648096,
+                "cached_cost_usd": 0.12603330000000001
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 10866,
+                "final_context_tokens": 17746,
+                "cumulative_input_tokens": 216032,
+                "uncached_write_tokens": 17746,
+                "cached_read_tokens": 198286,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.79,
+                "uncached_cost_usd": 0.54008,
+                "cached_cost_usd": 0.29222250000000005
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 10866,
+                "final_context_tokens": 17746,
+                "cumulative_input_tokens": 216032,
+                "uncached_write_tokens": 17746,
+                "cached_read_tokens": 198286,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.79,
+                "uncached_cost_usd": 0.27004,
+                "cached_cost_usd": 0.08414687500000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 64,
+        "traceback_lines": 25,
+        "fix_per_turn": 2,
+        "turns": 32,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 763600,
+            "cumulative_input_tokens": 16371568,
+            "final_context_tokens": 773360,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 763600,
+                "final_context_tokens": 773360,
+                "cumulative_input_tokens": 16371568,
+                "uncached_write_tokens": 773360,
+                "cached_read_tokens": 15598208,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.28,
+                "uncached_cost_usd": 49.114704,
+                "cached_cost_usd": 7.5795623999999995
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 763600,
+                "final_context_tokens": 773360,
+                "cumulative_input_tokens": 16371568,
+                "uncached_write_tokens": 773360,
+                "cached_read_tokens": 15598208,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.28,
+                "uncached_cost_usd": 40.928920000000005,
+                "cached_cost_usd": 21.431160000000002
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 763600,
+                "final_context_tokens": 773360,
+                "cumulative_input_tokens": 16371568,
+                "uncached_write_tokens": 773360,
+                "cached_read_tokens": 15598208,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.28,
+                "uncached_cost_usd": 20.464460000000003,
+                "cached_cost_usd": 5.84114
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 709377,
+            "cumulative_input_tokens": 15568809,
+            "final_context_tokens": 719137,
+            "emitted_savings_pct": 7.1,
+            "context_savings_pct": 4.9,
+            "avg_latency_us": 1241.94,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 709377,
+                "final_context_tokens": 719137,
+                "cumulative_input_tokens": 15568809,
+                "uncached_write_tokens": 719137,
+                "cached_read_tokens": 14849672,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 46.706427,
+                "cached_cost_usd": 7.151665350000001
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 709377,
+                "final_context_tokens": 719137,
+                "cumulative_input_tokens": 15568809,
+                "uncached_write_tokens": 719137,
+                "cached_read_tokens": 14849672,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 38.922022500000004,
+                "cached_cost_usd": 20.359932500000003
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 709377,
+                "final_context_tokens": 719137,
+                "cumulative_input_tokens": 15568809,
+                "uncached_write_tokens": 719137,
+                "cached_read_tokens": 14849672,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 19.461011250000002,
+                "cached_cost_usd": 5.53944375
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 763600,
+            "cumulative_input_tokens": 1762818,
+            "final_context_tokens": 19505,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 89.23,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 763600,
+                "final_context_tokens": 19505,
+                "cumulative_input_tokens": 1762818,
+                "uncached_write_tokens": 1594610,
+                "cached_read_tokens": 168208,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 9.54,
+                "uncached_cost_usd": 5.288454,
+                "cached_cost_usd": 6.0302499
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 763600,
+                "final_context_tokens": 19505,
+                "cumulative_input_tokens": 1762818,
+                "uncached_write_tokens": 1594610,
+                "cached_read_tokens": 168208,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 9.54,
+                "uncached_cost_usd": 4.407045,
+                "cached_cost_usd": 4.196785
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 763600,
+                "final_context_tokens": 19505,
+                "cumulative_input_tokens": 1762818,
+                "uncached_write_tokens": 1594610,
+                "cached_read_tokens": 168208,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 9.54,
+                "uncached_cost_usd": 2.2035225,
+                "cached_cost_usd": 2.0458275
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 21058,
+            "cumulative_input_tokens": 674072,
+            "final_context_tokens": 30818,
+            "emitted_savings_pct": 97.24,
+            "context_savings_pct": 95.88,
+            "avg_latency_us": 103220.63,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 21058,
+                "final_context_tokens": 30818,
+                "cumulative_input_tokens": 674072,
+                "uncached_write_tokens": 30818,
+                "cached_read_tokens": 643254,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.43,
+                "uncached_cost_usd": 2.0222160000000002,
+                "cached_cost_usd": 0.3085437
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 21058,
+                "final_context_tokens": 30818,
+                "cumulative_input_tokens": 674072,
+                "uncached_write_tokens": 30818,
+                "cached_read_tokens": 643254,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.43,
+                "uncached_cost_usd": 1.6851800000000001,
+                "cached_cost_usd": 0.8811125000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 21058,
+                "final_context_tokens": 30818,
+                "cumulative_input_tokens": 674072,
+                "uncached_write_tokens": 30818,
+                "cached_read_tokens": 643254,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.43,
+                "uncached_cost_usd": 0.8425900000000001,
+                "cached_cost_usd": 0.23953937500000003
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 4,
+        "traceback_lines": 50,
+        "fix_per_turn": 2,
+        "turns": 2,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 9629,
+            "cumulative_input_tokens": 24208,
+            "final_context_tokens": 13989,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 9629,
+                "final_context_tokens": 13989,
+                "cumulative_input_tokens": 24208,
+                "uncached_write_tokens": 13989,
+                "cached_read_tokens": 10219,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.21,
+                "uncached_cost_usd": 0.07262400000000001,
+                "cached_cost_usd": 0.05552445
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 9629,
+                "final_context_tokens": 13989,
+                "cumulative_input_tokens": 24208,
+                "uncached_write_tokens": 13989,
+                "cached_read_tokens": 10219,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.21,
+                "uncached_cost_usd": 0.060520000000000004,
+                "cached_cost_usd": 0.047746250000000004
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 9629,
+                "final_context_tokens": 13989,
+                "cumulative_input_tokens": 24208,
+                "uncached_write_tokens": 13989,
+                "cached_read_tokens": 10219,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.21,
+                "uncached_cost_usd": 0.030260000000000002,
+                "cached_cost_usd": 0.020679687500000002
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 7738,
+            "cumulative_input_tokens": 21388,
+            "final_context_tokens": 12098,
+            "emitted_savings_pct": 19.64,
+            "context_savings_pct": 11.65,
+            "avg_latency_us": 191.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 7738,
+                "final_context_tokens": 12098,
+                "cumulative_input_tokens": 21388,
+                "uncached_write_tokens": 12098,
+                "cached_read_tokens": 9290,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.44,
+                "uncached_cost_usd": 0.064164,
+                "cached_cost_usd": 0.0481545
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 7738,
+                "final_context_tokens": 12098,
+                "cumulative_input_tokens": 21388,
+                "uncached_write_tokens": 12098,
+                "cached_read_tokens": 9290,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.44,
+                "uncached_cost_usd": 0.053470000000000004,
+                "cached_cost_usd": 0.041857500000000006
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 7738,
+                "final_context_tokens": 12098,
+                "cumulative_input_tokens": 21388,
+                "uncached_write_tokens": 12098,
+                "cached_read_tokens": 9290,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 43.44,
+                "uncached_cost_usd": 0.026735000000000002,
+                "cached_cost_usd": 0.018025625
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 9629,
+            "cumulative_input_tokens": 24208,
+            "final_context_tokens": 13989,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 9629,
+                "final_context_tokens": 13989,
+                "cumulative_input_tokens": 24208,
+                "uncached_write_tokens": 13989,
+                "cached_read_tokens": 10219,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.21,
+                "uncached_cost_usd": 0.07262400000000001,
+                "cached_cost_usd": 0.05552445
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 9629,
+                "final_context_tokens": 13989,
+                "cumulative_input_tokens": 24208,
+                "uncached_write_tokens": 13989,
+                "cached_read_tokens": 10219,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.21,
+                "uncached_cost_usd": 0.060520000000000004,
+                "cached_cost_usd": 0.047746250000000004
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 9629,
+                "final_context_tokens": 13989,
+                "cumulative_input_tokens": 24208,
+                "uncached_write_tokens": 13989,
+                "cached_read_tokens": 10219,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 42.21,
+                "uncached_cost_usd": 0.030260000000000002,
+                "cached_cost_usd": 0.020679687500000002
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 3011,
+            "cumulative_input_tokens": 14347,
+            "final_context_tokens": 7371,
+            "emitted_savings_pct": 68.73,
+            "context_savings_pct": 40.73,
+            "avg_latency_us": 11008.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 3011,
+                "final_context_tokens": 7371,
+                "cumulative_input_tokens": 14347,
+                "uncached_write_tokens": 7371,
+                "cached_read_tokens": 6976,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.62,
+                "uncached_cost_usd": 0.043041,
+                "cached_cost_usd": 0.02973405
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 3011,
+                "final_context_tokens": 7371,
+                "cumulative_input_tokens": 14347,
+                "uncached_write_tokens": 7371,
+                "cached_read_tokens": 6976,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.62,
+                "uncached_cost_usd": 0.035867500000000004,
+                "cached_cost_usd": 0.0271475
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 2,
+                "total_emitted_tokens": 3011,
+                "final_context_tokens": 7371,
+                "cumulative_input_tokens": 14347,
+                "uncached_write_tokens": 7371,
+                "cached_read_tokens": 6976,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 48.62,
+                "uncached_cost_usd": 0.017933750000000002,
+                "cached_cost_usd": 0.011393750000000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 8,
+        "traceback_lines": 50,
+        "fix_per_turn": 2,
+        "turns": 4,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 29386,
+            "cumulative_input_tokens": 103507,
+            "final_context_tokens": 34106,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 29386,
+                "final_context_tokens": 34106,
+                "cumulative_input_tokens": 103507,
+                "uncached_write_tokens": 34106,
+                "cached_read_tokens": 69401,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.05,
+                "uncached_cost_usd": 0.310521,
+                "cached_cost_usd": 0.1487178
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 29386,
+                "final_context_tokens": 34106,
+                "cumulative_input_tokens": 103507,
+                "uncached_write_tokens": 34106,
+                "cached_read_tokens": 69401,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.05,
+                "uncached_cost_usd": 0.25876750000000004,
+                "cached_cost_usd": 0.17201625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 29386,
+                "final_context_tokens": 34106,
+                "cumulative_input_tokens": 103507,
+                "uncached_write_tokens": 34106,
+                "cached_read_tokens": 69401,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.05,
+                "uncached_cost_usd": 0.12938375000000002,
+                "cached_cost_usd": 0.0643203125
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 25404,
+            "cumulative_input_tokens": 93720,
+            "final_context_tokens": 30124,
+            "emitted_savings_pct": 13.55,
+            "context_savings_pct": 9.46,
+            "avg_latency_us": 507.25,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 25404,
+                "final_context_tokens": 30124,
+                "cumulative_input_tokens": 93720,
+                "uncached_write_tokens": 30124,
+                "cached_read_tokens": 63596,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.86,
+                "uncached_cost_usd": 0.28116,
+                "cached_cost_usd": 0.1320438
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 25404,
+                "final_context_tokens": 30124,
+                "cumulative_input_tokens": 93720,
+                "uncached_write_tokens": 30124,
+                "cached_read_tokens": 63596,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.86,
+                "uncached_cost_usd": 0.2343,
+                "cached_cost_usd": 0.15480500000000003
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 25404,
+                "final_context_tokens": 30124,
+                "cumulative_input_tokens": 93720,
+                "uncached_write_tokens": 30124,
+                "cached_read_tokens": 63596,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 67.86,
+                "uncached_cost_usd": 0.11715,
+                "cached_cost_usd": 0.057528750000000003
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 29386,
+            "cumulative_input_tokens": 73003,
+            "final_context_tokens": 14586,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 29.47,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 29386,
+                "final_context_tokens": 14586,
+                "cumulative_input_tokens": 73003,
+                "uncached_write_tokens": 49804,
+                "cached_read_tokens": 23199,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 31.78,
+                "uncached_cost_usd": 0.219009,
+                "cached_cost_usd": 0.1937247
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 29386,
+                "final_context_tokens": 14586,
+                "cumulative_input_tokens": 73003,
+                "uncached_write_tokens": 49804,
+                "cached_read_tokens": 23199,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 31.78,
+                "uncached_cost_usd": 0.18250750000000002,
+                "cached_cost_usd": 0.15350875
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 29386,
+                "final_context_tokens": 14586,
+                "cumulative_input_tokens": 73003,
+                "uncached_write_tokens": 49804,
+                "cached_read_tokens": 23199,
+                "cache_invalidations": 2,
+                "effective_cache_hit_pct": 31.78,
+                "uncached_cost_usd": 0.09125375000000001,
+                "cached_cost_usd": 0.06950468750000001
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 5105,
+            "cumulative_input_tokens": 36666,
+            "final_context_tokens": 9825,
+            "emitted_savings_pct": 82.63,
+            "context_savings_pct": 64.58,
+            "avg_latency_us": 15498.25,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 5105,
+                "final_context_tokens": 9825,
+                "cumulative_input_tokens": 36666,
+                "uncached_write_tokens": 9825,
+                "cached_read_tokens": 26841,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 73.2,
+                "uncached_cost_usd": 0.109998,
+                "cached_cost_usd": 0.04489605
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 5105,
+                "final_context_tokens": 9825,
+                "cumulative_input_tokens": 36666,
+                "uncached_write_tokens": 9825,
+                "cached_read_tokens": 26841,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 73.2,
+                "uncached_cost_usd": 0.09166500000000001,
+                "cached_cost_usd": 0.058113750000000006
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 4,
+                "total_emitted_tokens": 5105,
+                "final_context_tokens": 9825,
+                "cumulative_input_tokens": 36666,
+                "uncached_write_tokens": 9825,
+                "cached_read_tokens": 26841,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 73.2,
+                "uncached_cost_usd": 0.045832500000000005,
+                "cached_cost_usd": 0.0206690625
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 16,
+        "traceback_lines": 50,
+        "fix_per_turn": 2,
+        "turns": 8,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 99284,
+            "cumulative_input_tokens": 588094,
+            "final_context_tokens": 104724,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 99284,
+                "final_context_tokens": 104724,
+                "cumulative_input_tokens": 588094,
+                "uncached_write_tokens": 104724,
+                "cached_read_tokens": 483370,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.19,
+                "uncached_cost_usd": 1.7642820000000001,
+                "cached_cost_usd": 0.537726
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 99284,
+                "final_context_tokens": 104724,
+                "cumulative_input_tokens": 588094,
+                "uncached_write_tokens": 104724,
+                "cached_read_tokens": 483370,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.19,
+                "uncached_cost_usd": 1.4702350000000002,
+                "cached_cost_usd": 0.8660225
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 99284,
+                "final_context_tokens": 104724,
+                "cumulative_input_tokens": 588094,
+                "uncached_write_tokens": 104724,
+                "cached_read_tokens": 483370,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.19,
+                "uncached_cost_usd": 0.7351175000000001,
+                "cached_cost_usd": 0.281958125
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 90524,
+            "cumulative_input_tokens": 550090,
+            "final_context_tokens": 95964,
+            "emitted_savings_pct": 8.82,
+            "context_savings_pct": 6.46,
+            "avg_latency_us": 800.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 90524,
+                "final_context_tokens": 95964,
+                "cumulative_input_tokens": 550090,
+                "uncached_write_tokens": 95964,
+                "cached_read_tokens": 454126,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.55,
+                "uncached_cost_usd": 1.6502700000000001,
+                "cached_cost_usd": 0.4961028
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 90524,
+                "final_context_tokens": 95964,
+                "cumulative_input_tokens": 550090,
+                "uncached_write_tokens": 95964,
+                "cached_read_tokens": 454126,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.55,
+                "uncached_cost_usd": 1.3752250000000001,
+                "cached_cost_usd": 0.8075675000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 90524,
+                "final_context_tokens": 95964,
+                "cumulative_input_tokens": 550090,
+                "uncached_write_tokens": 95964,
+                "cached_read_tokens": 454126,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 82.55,
+                "uncached_cost_usd": 0.6876125000000001,
+                "cached_cost_usd": 0.261869375
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 99284,
+            "cumulative_input_tokens": 233942,
+            "final_context_tokens": 15780,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 60.22,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 99284,
+                "final_context_tokens": 15780,
+                "cumulative_input_tokens": 233942,
+                "uncached_write_tokens": 184782,
+                "cached_read_tokens": 49160,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 21.01,
+                "uncached_cost_usd": 0.7018260000000001,
+                "cached_cost_usd": 0.7076805
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 99284,
+                "final_context_tokens": 15780,
+                "cumulative_input_tokens": 233942,
+                "uncached_write_tokens": 184782,
+                "cached_read_tokens": 49160,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 21.01,
+                "uncached_cost_usd": 0.584855,
+                "cached_cost_usd": 0.523405
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 99284,
+                "final_context_tokens": 15780,
+                "cumulative_input_tokens": 233942,
+                "uncached_write_tokens": 184782,
+                "cached_read_tokens": 49160,
+                "cache_invalidations": 6,
+                "effective_cache_hit_pct": 21.01,
+                "uncached_cost_usd": 0.2924275,
+                "cached_cost_usd": 0.24634000000000003
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 7075,
+            "cumulative_input_tokens": 85932,
+            "final_context_tokens": 12515,
+            "emitted_savings_pct": 92.87,
+            "context_savings_pct": 85.39,
+            "avg_latency_us": 29241.5,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 7075,
+                "final_context_tokens": 12515,
+                "cumulative_input_tokens": 85932,
+                "uncached_write_tokens": 12515,
+                "cached_read_tokens": 73417,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 85.44,
+                "uncached_cost_usd": 0.257796,
+                "cached_cost_usd": 0.06895635
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 7075,
+                "final_context_tokens": 12515,
+                "cumulative_input_tokens": 85932,
+                "uncached_write_tokens": 12515,
+                "cached_read_tokens": 73417,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 85.44,
+                "uncached_cost_usd": 0.21483000000000002,
+                "cached_cost_usd": 0.12305875000000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 8,
+                "total_emitted_tokens": 7075,
+                "final_context_tokens": 12515,
+                "cumulative_input_tokens": 85932,
+                "uncached_write_tokens": 12515,
+                "cached_read_tokens": 73417,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 85.44,
+                "uncached_cost_usd": 0.10741500000000001,
+                "cached_cost_usd": 0.038586562500000005
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 32,
+        "traceback_lines": 50,
+        "fix_per_turn": 2,
+        "turns": 16,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 360624,
+            "cumulative_input_tokens": 3986276,
+            "final_context_tokens": 367504,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 360624,
+                "final_context_tokens": 367504,
+                "cumulative_input_tokens": 3986276,
+                "uncached_write_tokens": 367504,
+                "cached_read_tokens": 3618772,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.78,
+                "uncached_cost_usd": 11.958828,
+                "cached_cost_usd": 2.4637716
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 360624,
+                "final_context_tokens": 367504,
+                "cumulative_input_tokens": 3986276,
+                "uncached_write_tokens": 367504,
+                "cached_read_tokens": 3618772,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.78,
+                "uncached_cost_usd": 9.96569,
+                "cached_cost_usd": 5.4422250000000005
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 360624,
+                "final_context_tokens": 367504,
+                "cumulative_input_tokens": 3986276,
+                "uncached_write_tokens": 367504,
+                "cached_read_tokens": 3618772,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.78,
+                "uncached_cost_usd": 4.982845,
+                "cached_cost_usd": 1.59024625
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 339907,
+            "cumulative_input_tokens": 3821631,
+            "final_context_tokens": 346787,
+            "emitted_savings_pct": 5.74,
+            "context_savings_pct": 4.13,
+            "avg_latency_us": 1246.25,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 339907,
+                "final_context_tokens": 346787,
+                "cumulative_input_tokens": 3821631,
+                "uncached_write_tokens": 346787,
+                "cached_read_tokens": 3474844,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.93,
+                "uncached_cost_usd": 11.464893,
+                "cached_cost_usd": 2.3429044500000002
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 339907,
+                "final_context_tokens": 346787,
+                "cumulative_input_tokens": 3821631,
+                "uncached_write_tokens": 346787,
+                "cached_read_tokens": 3474844,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.93,
+                "uncached_cost_usd": 9.5540775,
+                "cached_cost_usd": 5.210522500000001
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 339907,
+                "final_context_tokens": 346787,
+                "cumulative_input_tokens": 3821631,
+                "uncached_write_tokens": 346787,
+                "cached_read_tokens": 3474844,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 90.93,
+                "uncached_cost_usd": 4.77703875,
+                "cached_cost_usd": 1.5193725
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 360624,
+            "cumulative_input_tokens": 809228,
+            "final_context_tokens": 18169,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 79.7,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 360624,
+                "final_context_tokens": 18169,
+                "cumulative_input_tokens": 809228,
+                "uncached_write_tokens": 708145,
+                "cached_read_tokens": 101083,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 12.49,
+                "uncached_cost_usd": 2.427684,
+                "cached_cost_usd": 2.68586865
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 360624,
+                "final_context_tokens": 18169,
+                "cumulative_input_tokens": 809228,
+                "uncached_write_tokens": 708145,
+                "cached_read_tokens": 101083,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 12.49,
+                "uncached_cost_usd": 2.02307,
+                "cached_cost_usd": 1.89671625
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 360624,
+                "final_context_tokens": 18169,
+                "cumulative_input_tokens": 809228,
+                "uncached_write_tokens": 708145,
+                "cached_read_tokens": 101083,
+                "cache_invalidations": 14,
+                "effective_cache_hit_pct": 12.49,
+                "uncached_cost_usd": 1.011535,
+                "cached_cost_usd": 0.9167696875000001
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 11403,
+            "cumulative_input_tokens": 224624,
+            "final_context_tokens": 18283,
+            "emitted_savings_pct": 96.84,
+            "context_savings_pct": 94.37,
+            "avg_latency_us": 66189.38,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 11403,
+                "final_context_tokens": 18283,
+                "cumulative_input_tokens": 224624,
+                "uncached_write_tokens": 18283,
+                "cached_read_tokens": 206341,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.86,
+                "uncached_cost_usd": 0.673872,
+                "cached_cost_usd": 0.13046355
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 11403,
+                "final_context_tokens": 18283,
+                "cumulative_input_tokens": 224624,
+                "uncached_write_tokens": 18283,
+                "cached_read_tokens": 206341,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.86,
+                "uncached_cost_usd": 0.5615600000000001,
+                "cached_cost_usd": 0.30363375000000004
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 16,
+                "total_emitted_tokens": 11403,
+                "final_context_tokens": 18283,
+                "cumulative_input_tokens": 224624,
+                "uncached_write_tokens": 18283,
+                "cached_read_tokens": 206341,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 91.86,
+                "uncached_cost_usd": 0.28078000000000003,
+                "cached_cost_usd": 0.08733531250000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "initial_failures": 64,
+        "traceback_lines": 50,
+        "fix_per_turn": 2,
+        "turns": 32,
+        "strategies": [
+          {
+            "strategy": "raw",
+            "emitted_tokens": 1369472,
+            "cumulative_input_tokens": 29498840,
+            "final_context_tokens": 1379232,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 0,
+            "avg_latency_us": 0,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1369472,
+                "final_context_tokens": 1379232,
+                "cumulative_input_tokens": 29498840,
+                "uncached_write_tokens": 1379232,
+                "cached_read_tokens": 28119608,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.32,
+                "uncached_cost_usd": 88.49652,
+                "cached_cost_usd": 13.608002400000002
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1369472,
+                "final_context_tokens": 1379232,
+                "cumulative_input_tokens": 29498840,
+                "uncached_write_tokens": 1379232,
+                "cached_read_tokens": 28119608,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.32,
+                "uncached_cost_usd": 73.7471,
+                "cached_cost_usd": 38.597590000000004
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1369472,
+                "final_context_tokens": 1379232,
+                "cumulative_input_tokens": 29498840,
+                "uncached_write_tokens": 1379232,
+                "cached_read_tokens": 28119608,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.32,
+                "uncached_cost_usd": 36.87355,
+                "cached_cost_usd": 10.5114175
+              }
+            ]
+          },
+          {
+            "strategy": "stateless",
+            "emitted_tokens": 1315256,
+            "cumulative_input_tokens": 28696191,
+            "final_context_tokens": 1325016,
+            "emitted_savings_pct": 3.96,
+            "context_savings_pct": 2.72,
+            "avg_latency_us": 2197.22,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1315256,
+                "final_context_tokens": 1325016,
+                "cumulative_input_tokens": 28696191,
+                "uncached_write_tokens": 1325016,
+                "cached_read_tokens": 27371175,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 86.088573,
+                "cached_cost_usd": 13.1801625
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1315256,
+                "final_context_tokens": 1325016,
+                "cumulative_input_tokens": 28696191,
+                "uncached_write_tokens": 1325016,
+                "cached_read_tokens": 27371175,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 71.74047750000001,
+                "cached_cost_usd": 37.526508750000005
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1315256,
+                "final_context_tokens": 1325016,
+                "cumulative_input_tokens": 28696191,
+                "uncached_write_tokens": 1325016,
+                "cached_read_tokens": 27371175,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.38,
+                "uncached_cost_usd": 35.870238750000006,
+                "cached_cost_usd": 10.2097621875
+              }
+            ]
+          },
+          {
+            "strategy": "history_trim",
+            "emitted_tokens": 1369472,
+            "cumulative_input_tokens": 2973415,
+            "final_context_tokens": 22947,
+            "emitted_savings_pct": 0,
+            "context_savings_pct": 89.92,
+            "avg_latency_us": 12,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1369472,
+                "final_context_tokens": 22947,
+                "cumulative_input_tokens": 2973415,
+                "uncached_write_tokens": 2768487,
+                "cached_read_tokens": 204928,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 6.89,
+                "uncached_cost_usd": 8.920245,
+                "cached_cost_usd": 10.44330465
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1369472,
+                "final_context_tokens": 22947,
+                "cumulative_input_tokens": 2973415,
+                "uncached_write_tokens": 2768487,
+                "cached_read_tokens": 204928,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 6.89,
+                "uncached_cost_usd": 7.433537500000001,
+                "cached_cost_usd": 7.1773775
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 1369472,
+                "final_context_tokens": 22947,
+                "cumulative_input_tokens": 2973415,
+                "uncached_write_tokens": 2768487,
+                "cached_read_tokens": 204928,
+                "cache_invalidations": 30,
+                "effective_cache_hit_pct": 6.89,
+                "uncached_cost_usd": 3.7167687500000004,
+                "cached_cost_usd": 3.5246487500000003
+              }
+            ]
+          },
+          {
+            "strategy": "noecho",
+            "emitted_tokens": 21595,
+            "cumulative_input_tokens": 691256,
+            "final_context_tokens": 31355,
+            "emitted_savings_pct": 98.42,
+            "context_savings_pct": 97.66,
+            "avg_latency_us": 181003.06,
+            "providers": [
+              {
+                "provider": "Anthropic-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 21595,
+                "final_context_tokens": 31355,
+                "cumulative_input_tokens": 691256,
+                "uncached_write_tokens": 31355,
+                "cached_read_tokens": 659901,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.46,
+                "uncached_cost_usd": 2.073768,
+                "cached_cost_usd": 0.31555155
+              },
+              {
+                "provider": "OpenAI-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 21595,
+                "final_context_tokens": 31355,
+                "cumulative_input_tokens": 691256,
+                "uncached_write_tokens": 31355,
+                "cached_read_tokens": 659901,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.46,
+                "uncached_cost_usd": 1.7281400000000002,
+                "cached_cost_usd": 0.90326375
+              },
+              {
+                "provider": "Gemini-Tier",
+                "turns": 32,
+                "total_emitted_tokens": 21595,
+                "final_context_tokens": 31355,
+                "cumulative_input_tokens": 691256,
+                "uncached_write_tokens": 31355,
+                "cached_read_tokens": 659901,
+                "cache_invalidations": 0,
+                "effective_cache_hit_pct": 95.46,
+                "uncached_cost_usd": 0.8640700000000001,
+                "cached_cost_usd": 0.24541281250000002
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "study2_ablation": {
+    "scenarios": [
+      {
+        "name": "Python / pytest (Live)",
+        "ecosystem": "pytest",
+        "live_exec": true,
+        "turns": 12,
+        "stages": [
+          {
+            "name": "Raw",
+            "emitted_tokens": 13805,
+            "cumulative_input_tokens": 147001,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.11298,
+            "openai_cost_usd": 0.208708,
+            "gemini_cost_usd": 0.064655
+          },
+          {
+            "name": "+Sanitizer",
+            "emitted_tokens": 13799,
+            "cumulative_input_tokens": 146968,
+            "savings_pct": 0.04,
+            "anthropic_cost_usd": 0.112949,
+            "openai_cost_usd": 0.208659,
+            "gemini_cost_usd": 0.064639
+          },
+          {
+            "name": "+SemanticDelta",
+            "emitted_tokens": 7537,
+            "cumulative_input_tokens": 110574,
+            "savings_pct": 45.4,
+            "anthropic_cost_usd": 0.080427,
+            "openai_cost_usd": 0.155339,
+            "gemini_cost_usd": 0.047395
+          },
+          {
+            "name": "+DeltaReader",
+            "emitted_tokens": 6918,
+            "cumulative_input_tokens": 103494,
+            "savings_pct": 49.89,
+            "anthropic_cost_usd": 0.076167,
+            "openai_cost_usd": 0.145715,
+            "gemini_cost_usd": 0.044603
+          },
+          {
+            "name": "+StatefulGitDiff",
+            "emitted_tokens": 3976,
+            "cumulative_input_tokens": 90312,
+            "savings_pct": 71.2,
+            "anthropic_cost_usd": 0.062063,
+            "openai_cost_usd": 0.12556,
+            "gemini_cost_usd": 0.037725
+          },
+          {
+            "name": "+NoOpCache (Full)",
+            "emitted_tokens": 3978,
+            "cumulative_input_tokens": 90326,
+            "savings_pct": 71.18,
+            "anthropic_cost_usd": 0.062074,
+            "openai_cost_usd": 0.12558,
+            "gemini_cost_usd": 0.037731
+          }
+        ],
+        "wall_time_ms": 238
+      },
+      {
+        "name": "Go / go test (Live)",
+        "ecosystem": "gotest",
+        "live_exec": true,
+        "turns": 11,
+        "stages": [
+          {
+            "name": "Raw",
+            "emitted_tokens": 7414,
+            "cumulative_input_tokens": 95312,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.074803,
+            "openai_cost_usd": 0.135883,
+            "gemini_cost_usd": 0.042342
+          },
+          {
+            "name": "+Sanitizer",
+            "emitted_tokens": 7414,
+            "cumulative_input_tokens": 95312,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.074803,
+            "openai_cost_usd": 0.135883,
+            "gemini_cost_usd": 0.042342
+          },
+          {
+            "name": "+SemanticDelta",
+            "emitted_tokens": 6380,
+            "cumulative_input_tokens": 90200,
+            "savings_pct": 13.95,
+            "anthropic_cost_usd": 0.069702,
+            "openai_cost_usd": 0.1282,
+            "gemini_cost_usd": 0.039775
+          },
+          {
+            "name": "+DeltaReader",
+            "emitted_tokens": 6011,
+            "cumulative_input_tokens": 86084,
+            "savings_pct": 18.92,
+            "anthropic_cost_usd": 0.067194,
+            "openai_cost_usd": 0.122594,
+            "gemini_cost_usd": 0.038143
+          },
+          {
+            "name": "+StatefulGitDiff",
+            "emitted_tokens": 3075,
+            "cumulative_input_tokens": 75865,
+            "savings_pct": 58.52,
+            "anthropic_cost_usd": 0.053999,
+            "openai_cost_usd": 0.10615,
+            "gemini_cost_usd": 0.032197
+          },
+          {
+            "name": "+NoOpCache (Full)",
+            "emitted_tokens": 3077,
+            "cumulative_input_tokens": 75877,
+            "savings_pct": 58.5,
+            "anthropic_cost_usd": 0.05401,
+            "openai_cost_usd": 0.106168,
+            "gemini_cost_usd": 0.032203
+          }
+        ],
+        "wall_time_ms": 178
+      },
+      {
+        "name": "TypeScript / tsc + Jest",
+        "ecosystem": "tsc+jest",
+        "live_exec": false,
+        "turns": 11,
+        "stages": [
+          {
+            "name": "Raw",
+            "emitted_tokens": 12757,
+            "cumulative_input_tokens": 129886,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.103608,
+            "openai_cost_usd": 0.185779,
+            "gemini_cost_usd": 0.058155
+          },
+          {
+            "name": "+Sanitizer",
+            "emitted_tokens": 12737,
+            "cumulative_input_tokens": 129766,
+            "savings_pct": 0.16,
+            "anthropic_cost_usd": 0.103503,
+            "openai_cost_usd": 0.185604,
+            "gemini_cost_usd": 0.058099
+          },
+          {
+            "name": "+SemanticDelta",
+            "emitted_tokens": 11589,
+            "cumulative_input_tokens": 122588,
+            "savings_pct": 9.16,
+            "anthropic_cost_usd": 0.097389,
+            "openai_cost_usd": 0.175196,
+            "gemini_cost_usd": 0.05478
+          },
+          {
+            "name": "+DeltaReader",
+            "emitted_tokens": 10467,
+            "cumulative_input_tokens": 111651,
+            "savings_pct": 17.95,
+            "anthropic_cost_usd": 0.090237,
+            "openai_cost_usd": 0.160123,
+            "gemini_cost_usd": 0.05031
+          },
+          {
+            "name": "+StatefulGitDiff",
+            "emitted_tokens": 4580,
+            "cumulative_input_tokens": 88185,
+            "savings_pct": 64.1,
+            "anthropic_cost_usd": 0.062888,
+            "openai_cost_usd": 0.123431,
+            "gemini_cost_usd": 0.037458
+          },
+          {
+            "name": "+NoOpCache (Full)",
+            "emitted_tokens": 4442,
+            "cumulative_input_tokens": 87939,
+            "savings_pct": 65.18,
+            "anthropic_cost_usd": 0.062338,
+            "openai_cost_usd": 0.122951,
+            "gemini_cost_usd": 0.037252
+          }
+        ],
+        "wall_time_ms": 183
+      },
+      {
+        "name": "Rust / cargo test + check",
+        "ecosystem": "cargo",
+        "live_exec": false,
+        "turns": 10,
+        "stages": [
+          {
+            "name": "Raw",
+            "emitted_tokens": 9556,
+            "cumulative_input_tokens": 94789,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.081415,
+            "openai_cost_usd": 0.137681,
+            "gemini_cost_usd": 0.044018
+          },
+          {
+            "name": "+Sanitizer",
+            "emitted_tokens": 9542,
+            "cumulative_input_tokens": 94710,
+            "savings_pct": 0.15,
+            "anthropic_cost_usd": 0.081343,
+            "openai_cost_usd": 0.137565,
+            "gemini_cost_usd": 0.04398
+          },
+          {
+            "name": "+SemanticDelta",
+            "emitted_tokens": 9605,
+            "cumulative_input_tokens": 94573,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.081519,
+            "openai_cost_usd": 0.137473,
+            "gemini_cost_usd": 0.043996
+          },
+          {
+            "name": "+DeltaReader",
+            "emitted_tokens": 9301,
+            "cumulative_input_tokens": 91628,
+            "savings_pct": 2.67,
+            "anthropic_cost_usd": 0.079587,
+            "openai_cost_usd": 0.133411,
+            "gemini_cost_usd": 0.042791
+          },
+          {
+            "name": "+StatefulGitDiff",
+            "emitted_tokens": 3426,
+            "cumulative_input_tokens": 71127,
+            "savings_pct": 64.15,
+            "anthropic_cost_usd": 0.053168,
+            "openai_cost_usd": 0.100441,
+            "gemini_cost_usd": 0.030877
+          },
+          {
+            "name": "+NoOpCache (Full)",
+            "emitted_tokens": 3426,
+            "cumulative_input_tokens": 71127,
+            "savings_pct": 64.15,
+            "anthropic_cost_usd": 0.053168,
+            "openai_cost_usd": 0.100441,
+            "gemini_cost_usd": 0.030877
+          }
+        ],
+        "wall_time_ms": 150
+      },
+      {
+        "name": "Polyglot Service (lint + test + diff)",
+        "ecosystem": "mixed",
+        "live_exec": false,
+        "turns": 11,
+        "stages": [
+          {
+            "name": "Raw",
+            "emitted_tokens": 20627,
+            "cumulative_input_tokens": 155636,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.138485,
+            "openai_cost_usd": 0.227804,
+            "gemini_cost_usd": 0.07358
+          },
+          {
+            "name": "+Sanitizer",
+            "emitted_tokens": 20207,
+            "cumulative_input_tokens": 153520,
+            "savings_pct": 2.04,
+            "anthropic_cost_usd": 0.136401,
+            "openai_cost_usd": 0.224634,
+            "gemini_cost_usd": 0.072525
+          },
+          {
+            "name": "+SemanticDelta",
+            "emitted_tokens": 11886,
+            "cumulative_input_tokens": 113242,
+            "savings_pct": 42.38,
+            "anthropic_cost_usd": 0.09561,
+            "openai_cost_usd": 0.163885,
+            "gemini_cost_usd": 0.052138
+          },
+          {
+            "name": "+DeltaReader",
+            "emitted_tokens": 11443,
+            "cumulative_input_tokens": 111414,
+            "savings_pct": 44.52,
+            "anthropic_cost_usd": 0.093534,
+            "openai_cost_usd": 0.161046,
+            "gemini_cost_usd": 0.051151
+          },
+          {
+            "name": "+StatefulGitDiff",
+            "emitted_tokens": 5570,
+            "cumulative_input_tokens": 96769,
+            "savings_pct": 73,
+            "anthropic_cost_usd": 0.068878,
+            "openai_cost_usd": 0.135399,
+            "gemini_cost_usd": 0.041068
+          },
+          {
+            "name": "+NoOpCache (Full)",
+            "emitted_tokens": 5570,
+            "cumulative_input_tokens": 96769,
+            "savings_pct": 73,
+            "anthropic_cost_usd": 0.068878,
+            "openai_cost_usd": 0.135399,
+            "gemini_cost_usd": 0.041068
+          }
+        ],
+        "wall_time_ms": 260
+      },
+      {
+        "name": "Long-Horizon 14-Turn Refactor",
+        "ecosystem": "pytest+git",
+        "live_exec": false,
+        "turns": 14,
+        "stages": [
+          {
+            "name": "Raw",
+            "emitted_tokens": 58476,
+            "cumulative_input_tokens": 531360,
+            "savings_pct": 0,
+            "anthropic_cost_usd": 0.383644,
+            "openai_cost_usd": 0.745445,
+            "gemini_cost_usd": 0.226984
+          },
+          {
+            "name": "+Sanitizer",
+            "emitted_tokens": 56851,
+            "cumulative_input_tokens": 519855,
+            "savings_pct": 2.78,
+            "anthropic_cost_usd": 0.374586,
+            "openai_cost_usd": 0.729033,
+            "gemini_cost_usd": 0.221865
+          },
+          {
+            "name": "+SemanticDelta",
+            "emitted_tokens": 16972,
+            "cumulative_input_tokens": 189352,
+            "savings_pct": 70.98,
+            "anthropic_cost_usd": 0.137853,
+            "openai_cost_usd": 0.266055,
+            "gemini_cost_usd": 0.081196
+          },
+          {
+            "name": "+DeltaReader",
+            "emitted_tokens": 16092,
+            "cumulative_input_tokens": 183693,
+            "savings_pct": 72.48,
+            "anthropic_cost_usd": 0.133119,
+            "openai_cost_usd": 0.257881,
+            "gemini_cost_usd": 0.078603
+          },
+          {
+            "name": "+StatefulGitDiff",
+            "emitted_tokens": 7301,
+            "cumulative_input_tokens": 148579,
+            "savings_pct": 87.51,
+            "anthropic_cost_usd": 0.092256,
+            "openai_cost_usd": 0.203,
+            "gemini_cost_usd": 0.059388
+          },
+          {
+            "name": "+NoOpCache (Full)",
+            "emitted_tokens": 7301,
+            "cumulative_input_tokens": 148579,
+            "savings_pct": 87.51,
+            "anthropic_cost_usd": 0.092256,
+            "openai_cost_usd": 0.203,
+            "gemini_cost_usd": 0.059388
+          }
+        ],
+        "wall_time_ms": 568
+      }
+    ],
+    "summary": {
+      "mean_emitted_savings_pct": 69.92,
+      "ci95_low_pct": 59.35,
+      "ci95_high_pct": 80.49,
+      "mean_context_savings_pct": 37.68,
+      "mean_anthropic_cost_saved_pct": 45.6,
+      "mean_openai_cost_saved_pct": 39.32,
+      "mean_gemini_cost_saved_pct": 41.57,
+      "stage_averages_savings_pct": {
+        "+DeltaReader": 34.41,
+        "+NoOpCache (Full)": 69.92,
+        "+Sanitizer": 0.86,
+        "+SemanticDelta": 30.31,
+        "+StatefulGitDiff": 69.75,
+        "Raw": 0
+      }
+    }
+  },
+  "study3_antithrash": {
+    "total_trajectories": 60,
+    "detectors": [
+      {
+        "name": "No-Op Re-run",
+        "tp": 10,
+        "fp": 0,
+        "tn": 50,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100,
+        "fpr": 0
+      },
+      {
+        "name": "State Oscillation (A-\u003eB-\u003eA)",
+        "tp": 20,
+        "fp": 0,
+        "tn": 40,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100,
+        "fpr": 0
+      },
+      {
+        "name": "Lyapunov Stagnation",
+        "tp": 10,
+        "fp": 0,
+        "tn": 50,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100,
+        "fpr": 0
+      },
+      {
+        "name": "Overall Any-Thrash",
+        "tp": 40,
+        "fp": 0,
+        "tn": 20,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100,
+        "fpr": 0
+      }
+    ],
+    "flaky_stress_trajectories": 10,
+    "flaky_false_oscillations": 5,
+    "flaky_false_stagnations": 5
+  },
+  "study4_fidelity": {
+    "parsers": [
+      {
+        "parser": "pytest",
+        "expected_items": 8,
+        "extracted_items": 8,
+        "matched_items": 8,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100
+      },
+      {
+        "parser": "gotest",
+        "expected_items": 2,
+        "extracted_items": 2,
+        "matched_items": 2,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100
+      },
+      {
+        "parser": "jest/vitest",
+        "expected_items": 2,
+        "extracted_items": 2,
+        "matched_items": 2,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100
+      },
+      {
+        "parser": "cargo",
+        "expected_items": 2,
+        "extracted_items": 2,
+        "matched_items": 2,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100
+      },
+      {
+        "parser": "compiler/lint",
+        "expected_items": 3,
+        "extracted_items": 3,
+        "matched_items": 3,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100
+      },
+      {
+        "parser": "generic",
+        "expected_items": 2,
+        "extracted_items": 3,
+        "matched_items": 2,
+        "precision": 66.67,
+        "recall": 100,
+        "f1": 80
+      }
+    ],
+    "drill_items_checked": 49,
+    "drill_items_recovered": 49,
+    "recoverability_pct": 100
+  }
+}

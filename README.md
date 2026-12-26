@@ -4,7 +4,9 @@
 
 `noecho` is a **zero-dependency, stateful semantic delta engine & anti-thrash circuit breaker** for AI coding agents (Claude Code, Cursor, Codex, Antigravity, Windsurf, OpenCode, and any MCP client).
 
-[한국어 README](README.ko.md)
+[한국어 README](README.ko.md) · [Research Paper (PDF)](paper/noecho_paper.pdf) · [논문 요약 & arXiv 가이드](paper/PAPER.ko.md) · [Reproducible Evaluation Results](eval/results/SUMMARY.md)
+
+> **Research Paper:** *"NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas"* — includes formal theorems & proofs (Quadratic Echo Amplification Law, Two-Tier KV-Cache Prefix-Stability Dominance), 4 reproducible empirical studies (`make eval`), publication vector figures (`paper/figures/`), and an upload-ready arXiv bundle (`paper/arxiv_bundle.tar.gz`).
 
 ---
 

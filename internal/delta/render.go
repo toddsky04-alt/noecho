@@ -20,9 +20,11 @@ type RenderOptions struct {
 	RawTokens       int
 	Full            bool
 	Cached          bool
-	MaxFullNew      int // Max NEW items rendered with full body (default 6)
-	MaxUnchangedRow int // Max UNCHANGED items listed as 1-line summaries (default 8)
-	MaxBodyLines    int // Cap lines per item body (default 28; full body always in drill store)
+	ChangedFiles    []string // Files modified since previous run for causal attribution
+	RawDrillID      string   // Session-unique raw output drill handle
+	MaxFullNew      int      // Max NEW items rendered with full body (default 6)
+	MaxUnchangedRow int      // Max UNCHANGED items listed as 1-line summaries (default 8)
+	MaxBodyLines    int      // Cap lines per item body (default 28; full body always in drill store)
 }
 
 // Render formats the semantic delta + anti-thrash alerts into an LLM-optimized compact payload.
@@ -85,7 +87,11 @@ func Render(res Result, alerts []Alert, opts RenderOptions) string {
 			limit = len(res.New)
 		}
 		for i, it := range res.New {
-			fmt.Fprintf(&body, "  [%s] %s\n", it.ID, it.Summary)
+			causalTag := ""
+			if !res.IsFirstRun && MatchesChangedFile(it.File, opts.ChangedFiles) {
+				causalTag = " [CAUSAL: edited]"
+			}
+			fmt.Fprintf(&body, "  [%s] %s%s\n", it.ID, it.Summary, causalTag)
 			if i < limit && it.Body != "" && it.Body != it.Summary {
 				body.WriteString(indentAndClip(it.Body, "      ", opts.MaxBodyLines, it.ID, opts.Full))
 				body.WriteString("\n")
@@ -101,7 +107,11 @@ func Render(res Result, alerts []Alert, opts RenderOptions) string {
 	if len(res.Changed) > 0 {
 		fmt.Fprintf(&body, "CHANGED (~%d):\n", len(res.Changed))
 		for _, ch := range res.Changed {
-			fmt.Fprintf(&body, "  [%s] %s\n", ch.Current.ID, ch.Current.Summary)
+			causalTag := ""
+			if MatchesChangedFile(ch.Current.File, opts.ChangedFiles) {
+				causalTag = " [CAUSAL: edited]"
+			}
+			fmt.Fprintf(&body, "  [%s] %s%s\n", ch.Current.ID, ch.Current.Summary, causalTag)
 			if ch.Diff != "" {
 				body.WriteString(indentAndClip(ch.Diff, "      ", opts.MaxBodyLines, ch.Current.ID, opts.Full))
 				body.WriteString("\n")
@@ -136,7 +146,11 @@ func Render(res Result, alerts []Alert, opts RenderOptions) string {
 			fmt.Fprintf(&body, "  ... +%d more unchanged [%s]; run `noecho drill <id>` or re-run with `--full`\n",
 				len(extra), strings.Join(ids, ","))
 		} else {
-			fmt.Fprintf(&body, "  (inspect full output via `noecho drill <id>` or `noecho drill raw:%d`)\n", opts.RunNumber)
+			rawHandle := opts.RawDrillID
+			if rawHandle == "" {
+				rawHandle = fmt.Sprintf("raw:%d", opts.RunNumber)
+			}
+			fmt.Fprintf(&body, "  (inspect full output via `noecho drill <id>` or `noecho drill %s`)\n", rawHandle)
 		}
 	}
 
@@ -201,11 +215,13 @@ func indentAndClip(text, prefix string, maxLines int, drillID string, full bool)
 	return strings.TrimRight(b.String(), "\n")
 }
 
-// AssignDrillIDs assigns short stable-per-run IDs (e1, e2, ...) and registers them in the session drill store.
-func AssignDrillIDs(st *store.SessionState, cmdKey string, runNum int, items []store.DiagnosticItem, rawOutput string) []store.DiagnosticItem {
+// AssignDrillIDs assigns session-unique short IDs (r<seq>-e<i>) and registers them
+// in the session drill store so distinct commands in the same session never collide.
+func AssignDrillIDs(st *store.SessionState, cmdKey string, runNum int, items []store.DiagnosticItem, rawOutput string) ([]store.DiagnosticItem, string) {
+	seq := st.Turn + 1
 	out := make([]store.DiagnosticItem, len(items))
 	for i, it := range items {
-		id := fmt.Sprintf("r%d-e%d", runNum, i+1)
+		id := fmt.Sprintf("r%d-e%d", seq, i+1)
 		it.ID = id
 		out[i] = it
 		st.Drill[id] = store.DrillEntry{
@@ -216,7 +232,7 @@ func AssignDrillIDs(st *store.SessionState, cmdKey string, runNum int, items []s
 			Content:    it.Body,
 		}
 	}
-	rawID := fmt.Sprintf("raw:%d", runNum)
+	rawID := fmt.Sprintf("raw:%d", seq)
 	st.Drill[rawID] = store.DrillEntry{
 		ID:         rawID,
 		CommandKey: cmdKey,
@@ -226,5 +242,5 @@ func AssignDrillIDs(st *store.SessionState, cmdKey string, runNum int, items []s
 	}
 	// Also keep alias "latest" pointing to latest raw output.
 	st.Drill["latest"] = st.Drill[rawID]
-	return out
+	return out, rawID
 }
