@@ -2,6 +2,14 @@
 
 All notable changes to `noecho` are documented here.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+- **Stateful Semantic Git Diff (`noecho diff`, MCP `delta_diff`)**: Automatically collapses lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `go.sum`, `Cargo.lock`, etc.), minified bundles, and generated/snapshot files into 1-line summaries with lossless drill handles, and omits file diffs already seen earlier in the session.
+- **Multi-Session Directory Auditor & HTML Dashboard (`noecho audit <dir> --html report.html`)**: Recursively scans directories of `.jsonl` agent transcripts and renders a shareable, zero-dependency forensic HTML dashboard.
+- **One-Command Setup Wizard (`noecho init [--write]`)**: Generates `.mcp.json` and `.agents/skills/noecho/SKILL.md` for immediate drop-in agent integration.
+- **Distribution Packaging**: Added `scripts/install.sh` one-line installer and `Formula/noecho.rb` Homebrew formula.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

@@ -135,17 +135,24 @@ make build
 noecho demo
 ```
 
-### 2. Audit an existing AI session transcript before changing anything
+### 2. Audit existing AI session transcripts (single file or entire folder + HTML report)
 
 ```bash
 noecho audit examples/sample-session.jsonl
-# Works on Claude Code / Codex / generic JSONL transcripts
-noecho audit ~/.claude/projects/<project>/<session>.jsonl
+# Audit an entire folder of Claude Code / Codex transcripts & generate a shareable HTML dashboard
+noecho audit --html audit-report.html ~/.claude/projects/
 ```
 
-### 3. Connect as an MCP Server (Claude Code, Cursor, Windsurf, Antigravity)
+### 3. One-Command Agent Integration (`noecho init`)
 
-Add [`integrations/mcp-config.json`](integrations/mcp-config.json) to your agent's MCP config:
+```bash
+# Preview generated .mcp.json and SKILL.md
+noecho init
+# Write integration files directly into your repository
+noecho init --write
+```
+
+Or add [`integrations/mcp-config.json`](integrations/mcp-config.json) manually:
 
 ```json
 {
@@ -158,10 +165,11 @@ Add [`integrations/mcp-config.json`](integrations/mcp-config.json) to your agent
 }
 ```
 
-Exposed MCP tools:
+Exposed MCP tools (6):
 - `delta_run` — Run shell commands with semantic delta & anti-thrash alerts
 - `delta_read` — Stateful delta file reader (`outline`, `start_line`/`end_line`, unchanged proof, unified diff)
-- `delta_drill` — Lossless retrieval of any collapsed `#id` or `raw:<run>` / `latest`
+- `delta_diff` — Stateful `git diff` that collapses lockfiles/generated noise and omits already-seen file diffs
+- `delta_drill` — Lossless retrieval of any collapsed `#id`, `diff-<hash>`, `raw:<run>`, or `latest`
 - `delta_status` — Live session efficiency ledger
 - `delta_reset` — Clear session baseline
 
@@ -173,10 +181,14 @@ noecho run -- pytest -q
 noecho run --cache-noop -- go test ./...
 noecho run -- npx tsc --noEmit
 
+# Stateful git diff (auto-collapses package-lock.json, go.sum, *.min.js, and already-seen diffs)
+noecho diff
+noecho diff --staged
+
 # Pipe output from any existing script or CI wrapper
 pytest 2>&1 | noecho ingest --key pytest --exit-code ${PIPESTATUS[0]}
 
-# Lossless drill-down into any collapsed failure
+# Lossless drill-down into any collapsed failure or diff
 noecho drill --list
 noecho drill r2-e1
 noecho drill latest

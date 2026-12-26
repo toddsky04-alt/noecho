@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/noecho-dev/noecho/internal/audit"
+	"github.com/noecho-dev/noecho/internal/gitdiff"
 	"github.com/noecho-dev/noecho/internal/mcp"
 	"github.com/noecho-dev/noecho/internal/reader"
 	"github.com/noecho-dev/noecho/internal/report"
@@ -23,7 +24,7 @@ import (
 )
 
 var (
-	version = "0.1.0"
+	version = "0.2.0"
 	commit  = "dev"
 	date    = "unknown"
 )
@@ -54,6 +55,8 @@ func runCLI(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return cmdIngest(rest, stdin, stdout, stderr)
 	case "read":
 		return cmdRead(rest, stdout, stderr)
+	case "diff":
+		return cmdDiff(rest, stdout, stderr)
 	case "drill":
 		return cmdDrill(rest, stdout, stderr)
 	case "stats":
@@ -62,6 +65,8 @@ func runCLI(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return cmdReport(rest, stdout, stderr)
 	case "audit":
 		return cmdAudit(rest, stdout, stderr)
+	case "init":
+		return cmdInit(rest, stdout, stderr)
 	case "mcp":
 		return cmdMCP(rest, stdin, stdout, stderr)
 	case "reset":
@@ -83,10 +88,12 @@ Usage:
   noecho run [flags] -- <command...>   Execute command with semantic delta & anti-thrash alerts
   noecho ingest [flags]                Process piped command output via stdin
   noecho read [flags] <file>           Stateful delta file reader (unchanged proof, diff, outline)
+  noecho diff [flags]                  Stateful git diff (collapses lockfiles & already-seen hunks)
   noecho drill [flags] <id>            Losslessly fetch full output for a collapsed ID (or --list)
   noecho stats [flags]                 Show session token savings & anti-thrash ledger
   noecho report [flags]                Generate terminal or self-contained HTML efficiency report
-  noecho audit [--json] <file.jsonl>   Audit an existing agent transcript for hidden token loss
+  noecho audit [flags] <file|dir>      Audit agent transcript(s) for hidden loss (--json / --html)
+  noecho init [flags]                  Generate MCP, Claude Code hook, and SKILL.md integration files
   noecho mcp [flags]                   Start zero-dependency MCP stdio JSON-RPC 2.0 server
   noecho reset [flags]                 Clear stored state for the current session
   noecho demo                          Run an instant self-contained 5-turn demonstration
@@ -369,18 +376,27 @@ func cmdAudit(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("audit", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	asJSON := fs.Bool("json", false, "Emit JSON report")
+	htmlPath := fs.String("html", "", "Write self-contained HTML forensic audit dashboard to path")
 
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	if fs.NArg() < 1 {
-		fmt.Fprintln(stderr, "usage: noecho audit [--json] <transcript.jsonl>")
+		fmt.Fprintln(stderr, "usage: noecho audit [--json] [--html report.html] <transcript.jsonl|dir>")
 		return 2
 	}
-	rep, err := audit.AnalyzeFile(fs.Arg(0))
+	rep, err := audit.AnalyzePath(fs.Arg(0))
 	if err != nil {
 		fmt.Fprintf(stderr, "noecho audit: %v\n", err)
 		return 1
+	}
+	if *htmlPath != "" {
+		if err := os.WriteFile(*htmlPath, []byte(audit.RenderHTML(rep)), 0o644); err != nil {
+			fmt.Fprintf(stderr, "noecho audit: write %s: %v\n", *htmlPath, err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "Wrote forensic HTML audit report to %s\n", *htmlPath)
+		return 0
 	}
 	if *asJSON {
 		enc := json.NewEncoder(stdout)
@@ -389,6 +405,103 @@ func cmdAudit(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	fmt.Fprint(stdout, audit.FormatReport(rep))
+	return 0
+}
+
+func cmdDiff(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	session := fs.String("session", defaultSession(), "Session ID")
+	workspace := fs.String("workspace", defaultWorkspace(), "Workspace directory")
+	base := fs.String("base", "", "Git ref to diff against (e.g. HEAD, main)")
+	staged := fs.Bool("staged", false, "Diff staged changes (--cached)")
+	full := fs.Bool("full", false, "Emit full diff including lockfiles and previously seen files")
+	ctxLines := fs.Int("context", 3, "Unified diff context lines")
+
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	stStore := store.New("")
+	st, err := stStore.Load(*workspace, *session)
+	if err != nil {
+		fmt.Fprintf(stderr, "noecho diff: %v\n", err)
+		return 1
+	}
+	res, err := gitdiff.Run(context.Background(), st, gitdiff.Options{
+		Base:    *base,
+		Staged:  *staged,
+		Full:    *full,
+		Context: *ctxLines,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "noecho diff: %v\n", err)
+		return 1
+	}
+	if err := stStore.Save(st); err != nil {
+		fmt.Fprintf(stderr, "noecho diff: save state: %v\n", err)
+		return 1
+	}
+	fmt.Fprint(stdout, res.Output)
+	return 0
+}
+
+func cmdInit(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("init", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	workspace := fs.String("workspace", defaultWorkspace(), "Target project directory")
+	write := fs.Bool("write", false, "Write .mcp.json and .agents/skills/noecho/SKILL.md into workspace (default: preview)")
+	session := fs.String("session", "default", "Default MCP session ID")
+
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	mcpJSON := fmt.Sprintf(`{
+  "mcpServers": {
+    "noecho": {
+      "command": "noecho",
+      "args": ["mcp", "--session", %q]
+    }
+  }
+}
+`, *session)
+
+	skillMD := `---
+name: noecho-delta-workflow
+description: Use noecho for stateful semantic delta command runs, delta file reads, delta git diffs, and anti-thrash loop protection.
+---
+
+# noecho Agent Efficiency Protocol
+1. Run iterative test/lint/build commands via ` + "`delta_run`" + ` (or ` + "`noecho run -- <cmd>`" + `).
+2. Inspect collapsed errors losslessly via ` + "`delta_drill`" + ` instead of re-running with ` + "`--full`" + `.
+3. Stop immediately on ` + "`NO-OP`" + `, ` + "`OSCILLATION`" + `, or ` + "`STAGNATION`" + ` alerts and inspect root cause.
+4. Use ` + "`delta_read(outline=true)`" + ` before reading large files and ` + "`delta_diff`" + ` instead of raw ` + "`git diff`" + `.
+`
+
+	if !*write {
+		fmt.Fprintln(stdout, "noecho init (preview — pass --write to create files in workspace)")
+		fmt.Fprintln(stdout, "\n--- .mcp.json ---")
+		fmt.Fprint(stdout, mcpJSON)
+		fmt.Fprintln(stdout, "\n--- .agents/skills/noecho/SKILL.md ---")
+		fmt.Fprint(stdout, skillMD)
+		return 0
+	}
+
+	mcpPath := filepath.Join(*workspace, ".mcp.json")
+	skillPath := filepath.Join(*workspace, ".agents", "skills", "noecho", "SKILL.md")
+	if err := os.MkdirAll(filepath.Dir(skillPath), 0o755); err != nil {
+		fmt.Fprintf(stderr, "noecho init: %v\n", err)
+		return 1
+	}
+	if err := os.WriteFile(mcpPath, []byte(mcpJSON), 0o644); err != nil {
+		fmt.Fprintf(stderr, "noecho init: write %s: %v\n", mcpPath, err)
+		return 1
+	}
+	if err := os.WriteFile(skillPath, []byte(skillMD), 0o644); err != nil {
+		fmt.Fprintf(stderr, "noecho init: write %s: %v\n", skillPath, err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "Initialized noecho integrations:\n  - %s\n  - %s\n", mcpPath, skillPath)
 	return 0
 }
 

@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/noecho-dev/noecho/internal/gitdiff"
 	"github.com/noecho-dev/noecho/internal/reader"
 	"github.com/noecho-dev/noecho/internal/report"
 	"github.com/noecho-dev/noecho/internal/runner"
@@ -252,6 +253,32 @@ func (s *Server) dispatchTool(ctx context.Context, name string, rawArgs json.Raw
 		_ = s.Engine.Store.Save(st)
 		return fmt.Sprintf("[noecho drill | %s | run #%d | %s]\n%s\n", entry.ID, entry.RunNumber, entry.Title, entry.Content), false
 
+	case "delta_diff":
+		var a struct {
+			Base    string `json:"base"`
+			Staged  bool   `json:"staged"`
+			Full    bool   `json:"full"`
+			Context int    `json:"context"`
+		}
+		_ = json.Unmarshal(rawArgs, &a)
+		st, err := s.Engine.Store.Load(s.Workspace, s.SessionID)
+		if err != nil {
+			return "load state error: " + err.Error(), true
+		}
+		res, err := gitdiff.Run(ctx, st, gitdiff.Options{
+			Base:    a.Base,
+			Staged:  a.Staged,
+			Full:    a.Full,
+			Context: a.Context,
+		})
+		if err != nil {
+			return "delta_diff error: " + err.Error(), true
+		}
+		if err := s.Engine.Store.Save(st); err != nil {
+			return "save state error: " + err.Error(), true
+		}
+		return res.Output, false
+
 	case "delta_status":
 		st, err := s.Engine.Store.Load(s.Workspace, s.SessionID)
 		if err != nil {
@@ -303,12 +330,25 @@ func toolSchemas() []map[string]any {
 			},
 		},
 		{
-			"name":        "delta_drill",
-			"description": "Losslessly retrieve the full traceback or raw output for any collapsed item ID (e.g. 'r2-e3', 'raw:2', or 'latest').",
+			"name":        "delta_diff",
+			"description": "Run stateful git diff that automatically collapses lockfiles/generated/minified noise and omits file diffs already seen earlier in this session.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
-					"id": map[string]any{"type": "string", "description": "Drill ID printed in a delta_run output"},
+					"base":    map[string]any{"type": "string", "description": "Optional git ref to diff against (e.g. 'HEAD', 'main')"},
+					"staged":  map[string]any{"type": "boolean", "description": "Diff staged changes (--cached)"},
+					"full":    map[string]any{"type": "boolean", "description": "Force full diff including previously seen files and lockfiles"},
+					"context": map[string]any{"type": "integer", "description": "Unified context lines (default 3)"},
+				},
+			},
+		},
+		{
+			"name":        "delta_drill",
+			"description": "Losslessly retrieve the full traceback or raw output for any collapsed item ID (e.g. 'r2-e3', 'raw:2', 'diff-abc123', or 'latest').",
+			"inputSchema": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{"type": "string", "description": "Drill ID printed in a delta_run or delta_diff output"},
 				},
 				"required": []string{"id"},
 			},

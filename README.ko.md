@@ -64,21 +64,26 @@ make build
 # 1) 5턴 내장 데모 바로 실행
 ./bin/noecho demo
 
-# 2) 샘플 세션 로그 손실 분석
+# 2) 세션 로그 손실 분석 (단일 파일 또는 폴더 전체 + HTML 대시보드)
 ./bin/noecho audit examples/sample-session.jsonl
+./bin/noecho audit --html audit-report.html examples/
 
-# 3) 명령 래핑 실행
+# 3) 원커맨드 MCP & 스킬 설정 생성
+./bin/noecho init --write
+
+# 4) 명령 래핑 실행 & 상태 기반 git diff
 ./bin/noecho run -- pytest -q
 ./bin/noecho run --cache-noop -- go test ./...
+./bin/noecho diff
 
-# 4) 접힌 에러 원본 확인
+# 5) 접힌 에러/diff 원본 복원
 ./bin/noecho drill r2-e1
 
-# 5) 델타 파일 읽기 & 아웃라인
+# 6) 델타 파일 읽기 & 아웃라인
 ./bin/noecho read --outline internal/delta/diff.go
 ./bin/noecho read internal/delta/diff.go
 
-# 6) 세션 효율 리포트 생성
+# 7) 세션 효율 리포트 생성
 ./bin/noecho stats
 ./bin/noecho report --html efficiency-report.html
 ```

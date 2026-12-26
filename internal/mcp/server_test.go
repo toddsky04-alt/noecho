@@ -56,8 +56,8 @@ func TestMCPProtocolEndToEnd(t *testing.T) {
 	if err := json.Unmarshal([]byte(lines[1]), &listResp); err != nil {
 		t.Fatal(err)
 	}
-	if len(listResp.Result.Tools) != 5 {
-		t.Fatalf("expected 5 MCP tools, got %d", len(listResp.Result.Tools))
+	if len(listResp.Result.Tools) != 6 {
+		t.Fatalf("expected 6 MCP tools, got %d", len(listResp.Result.Tools))
 	}
 
 	if !strings.Contains(lines[2], "greet") {
