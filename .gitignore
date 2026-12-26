@@ -1,0 +1,6 @@
+bin/
+dist/
+coverage.out
+*.html
+.DS_Store
+.noecho/

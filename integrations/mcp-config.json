@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "noecho": {
+      "command": "noecho",
+      "args": ["mcp", "--session", "default"]
+    }
+  }
+}
