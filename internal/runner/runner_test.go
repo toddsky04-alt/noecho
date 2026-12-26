@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/noecho-dev/noecho/internal/report"
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/report"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 func TestRunnerEndToEndDeltaAndCacheNoOp(t *testing.T) {

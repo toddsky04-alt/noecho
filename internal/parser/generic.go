@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/sanitize"
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/sanitize"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 type genericParser struct{}

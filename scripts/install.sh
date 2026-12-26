@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="${NOECHO_REPO:-noecho-dev/noecho}"
+REPO="${NOECHO_REPO:-toddsky04-alt/noecho}"
 INSTALL_DIR="${NOECHO_INSTALL_DIR:-/usr/local/bin}"
 VERSION="${NOECHO_VERSION:-latest}"
 

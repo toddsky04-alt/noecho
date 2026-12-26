@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 // AnalyzePath analyzes either a single .jsonl transcript file or recursively aggregates

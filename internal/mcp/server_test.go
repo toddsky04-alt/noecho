@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/noecho-dev/noecho/internal/runner"
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/runner"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 func TestMCPProtocolEndToEnd(t *testing.T) {

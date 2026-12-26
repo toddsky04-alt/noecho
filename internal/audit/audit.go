@@ -8,11 +8,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/delta"
-	"github.com/noecho-dev/noecho/internal/parser"
-	"github.com/noecho-dev/noecho/internal/sanitize"
-	"github.com/noecho-dev/noecho/internal/store"
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/delta"
+	"github.com/toddsky04-alt/noecho/internal/parser"
+	"github.com/toddsky04-alt/noecho/internal/sanitize"
+	"github.com/toddsky04-alt/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 // Finding highlights a concrete loss event discovered inside an existing agent session transcript.

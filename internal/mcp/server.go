@@ -9,11 +9,11 @@ import (
 	"os"
 	"time"
 
-	"github.com/noecho-dev/noecho/internal/gitdiff"
-	"github.com/noecho-dev/noecho/internal/reader"
-	"github.com/noecho-dev/noecho/internal/report"
-	"github.com/noecho-dev/noecho/internal/runner"
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/gitdiff"
+	"github.com/toddsky04-alt/noecho/internal/reader"
+	"github.com/toddsky04-alt/noecho/internal/report"
+	"github.com/toddsky04-alt/noecho/internal/runner"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 // Server implements a zero-dependency MCP stdio JSON-RPC 2.0 server exposing

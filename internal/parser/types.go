@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/sanitize"
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/sanitize"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 // ParseResult is the structured semantic representation of one command invocation's output.

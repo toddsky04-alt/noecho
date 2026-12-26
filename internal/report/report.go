@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/store"
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 // Summary aggregates session-wide efficiency metrics.

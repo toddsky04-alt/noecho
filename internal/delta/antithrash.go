@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 // AlertKind identifies a detected agent loop/thrashing failure mode.

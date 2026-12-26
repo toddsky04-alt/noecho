@@ -123,7 +123,7 @@ Measured locally on Go 1.24 (`go test -bench=. -benchmem ./internal/delta` & `Te
 
 ```bash
 # Build from source (Go 1.24+, zero external dependencies)
-git clone https://github.com/noecho-dev/noecho.git
+git clone https://github.com/toddsky04-alt/noecho.git
 cd noecho
 make build
 # Binary is at ./bin/noecho (or `make install` to put it on $PATH)

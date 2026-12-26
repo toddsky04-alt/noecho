@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/noecho-dev/noecho/internal/audit"
-	"github.com/noecho-dev/noecho/internal/gitdiff"
-	"github.com/noecho-dev/noecho/internal/mcp"
-	"github.com/noecho-dev/noecho/internal/reader"
-	"github.com/noecho-dev/noecho/internal/report"
-	"github.com/noecho-dev/noecho/internal/runner"
-	"github.com/noecho-dev/noecho/internal/store"
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/audit"
+	"github.com/toddsky04-alt/noecho/internal/gitdiff"
+	"github.com/toddsky04-alt/noecho/internal/mcp"
+	"github.com/toddsky04-alt/noecho/internal/reader"
+	"github.com/toddsky04-alt/noecho/internal/report"
+	"github.com/toddsky04-alt/noecho/internal/runner"
+	"github.com/toddsky04-alt/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 var (

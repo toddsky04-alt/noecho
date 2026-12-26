@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/noecho-dev/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/store"
 )
 
 func TestStatefulDeltaReadAndOutline(t *testing.T) {

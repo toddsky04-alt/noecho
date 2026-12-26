@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/noecho-dev/noecho/internal/store"
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 // RenderOptions configures how compact delta output is formatted for LLM consumption.

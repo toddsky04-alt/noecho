@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/noecho-dev/noecho/internal/reader"
-	"github.com/noecho-dev/noecho/internal/store"
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/reader"
+	"github.com/toddsky04-alt/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 // TestRealisticTenTurnSavingsBenchmark verifies token savings across a realistic

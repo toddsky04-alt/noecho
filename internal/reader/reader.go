@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/noecho-dev/noecho/internal/delta"
-	"github.com/noecho-dev/noecho/internal/store"
-	"github.com/noecho-dev/noecho/internal/tokens"
+	"github.com/toddsky04-alt/noecho/internal/delta"
+	"github.com/toddsky04-alt/noecho/internal/store"
+	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
 // Options controls stateful delta file reading behavior.
