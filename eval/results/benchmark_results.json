@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T20:45:02Z",
+  "generated_at": "2026-12-26T21:09:31Z",
   "go_version": "go version go1.24.3 linux/amd64",
   "study1_scaling": {
     "system_prefix_tokens": 4000,
@@ -68,7 +68,7 @@
             "final_context_tokens": 6590,
             "emitted_savings_pct": 45.89,
             "context_savings_pct": 18.76,
-            "avg_latency_us": 115,
+            "avg_latency_us": 95,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -168,7 +168,7 @@
             "final_context_tokens": 5636,
             "emitted_savings_pct": 69.04,
             "context_savings_pct": 27.62,
-            "avg_latency_us": 8139.5,
+            "avg_latency_us": 7982.5,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -276,7 +276,7 @@
             "final_context_tokens": 11764,
             "emitted_savings_pct": 36.11,
             "context_savings_pct": 20.21,
-            "avg_latency_us": 291.5,
+            "avg_latency_us": 107.25,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -376,7 +376,7 @@
             "final_context_tokens": 7223,
             "emitted_savings_pct": 77.3,
             "context_savings_pct": 45.78,
-            "avg_latency_us": 8698,
+            "avg_latency_us": 8515.75,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -484,7 +484,7 @@
             "final_context_tokens": 29867,
             "emitted_savings_pct": 26.4,
             "context_savings_pct": 17.8,
-            "avg_latency_us": 209.63,
+            "avg_latency_us": 138.5,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -584,7 +584,7 @@
             "final_context_tokens": 9913,
             "emitted_savings_pct": 86.52,
             "context_savings_pct": 69.51,
-            "avg_latency_us": 11112.13,
+            "avg_latency_us": 11502.88,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -692,7 +692,7 @@
             "final_context_tokens": 97092,
             "emitted_savings_pct": 18.68,
             "context_savings_pct": 13.28,
-            "avg_latency_us": 308.13,
+            "avg_latency_us": 295,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -792,7 +792,7 @@
             "final_context_tokens": 15681,
             "emitted_savings_pct": 92.07,
             "context_savings_pct": 85.24,
-            "avg_latency_us": 24001.25,
+            "avg_latency_us": 23151.44,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -900,7 +900,7 @@
             "final_context_tokens": 355612,
             "emitted_savings_pct": 13.55,
             "context_savings_pct": 9.45,
-            "avg_latency_us": 685.84,
+            "avg_latency_us": 620.22,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1000,7 +1000,7 @@
             "final_context_tokens": 28753,
             "emitted_savings_pct": 95.25,
             "context_savings_pct": 92.84,
-            "avg_latency_us": 49785.44,
+            "avg_latency_us": 48260.56,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1108,7 +1108,7 @@
             "final_context_tokens": 8655,
             "emitted_savings_pct": 30.58,
             "context_savings_pct": 15.27,
-            "avg_latency_us": 140.5,
+            "avg_latency_us": 384,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1208,7 +1208,7 @@
             "final_context_tokens": 7013,
             "emitted_savings_pct": 57.12,
             "context_savings_pct": 26.2,
-            "avg_latency_us": 9345.5,
+            "avg_latency_us": 8552,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1316,7 +1316,7 @@
             "final_context_tokens": 18649,
             "emitted_savings_pct": 22.23,
             "context_savings_pct": 14.16,
-            "avg_latency_us": 401.75,
+            "avg_latency_us": 182.25,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1416,7 +1416,7 @@
             "final_context_tokens": 9288,
             "emitted_savings_pct": 74.49,
             "context_savings_pct": 50.03,
-            "avg_latency_us": 11269.5,
+            "avg_latency_us": 11218.75,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1524,7 +1524,7 @@
             "final_context_tokens": 54653,
             "emitted_savings_pct": 15.11,
             "context_savings_pct": 10.73,
-            "avg_latency_us": 411.25,
+            "avg_latency_us": 347.25,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1624,7 +1624,7 @@
             "final_context_tokens": 11978,
             "emitted_savings_pct": 88.72,
             "context_savings_pct": 76.94,
-            "avg_latency_us": 16849.13,
+            "avg_latency_us": 17519.13,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1732,7 +1732,7 @@
             "final_context_tokens": 190728,
             "emitted_savings_pct": 10.13,
             "context_savings_pct": 7.25,
-            "avg_latency_us": 690.44,
+            "avg_latency_us": 706.94,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1832,7 +1832,7 @@
             "final_context_tokens": 17746,
             "emitted_savings_pct": 94.69,
             "context_savings_pct": 90.48,
-            "avg_latency_us": 38001.75,
+            "avg_latency_us": 39719.81,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -1940,7 +1940,7 @@
             "final_context_tokens": 719137,
             "emitted_savings_pct": 7.1,
             "context_savings_pct": 4.9,
-            "avg_latency_us": 1241.94,
+            "avg_latency_us": 1308.72,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2040,7 +2040,7 @@
             "final_context_tokens": 30818,
             "emitted_savings_pct": 97.24,
             "context_savings_pct": 95.88,
-            "avg_latency_us": 103220.63,
+            "avg_latency_us": 98047.31,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2148,7 +2148,7 @@
             "final_context_tokens": 12098,
             "emitted_savings_pct": 19.64,
             "context_savings_pct": 11.65,
-            "avg_latency_us": 191.5,
+            "avg_latency_us": 196.5,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2248,7 +2248,7 @@
             "final_context_tokens": 7371,
             "emitted_savings_pct": 68.73,
             "context_savings_pct": 40.73,
-            "avg_latency_us": 11008.5,
+            "avg_latency_us": 10403.5,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2356,7 +2356,7 @@
             "final_context_tokens": 30124,
             "emitted_savings_pct": 13.55,
             "context_savings_pct": 9.46,
-            "avg_latency_us": 507.25,
+            "avg_latency_us": 280.25,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2456,7 +2456,7 @@
             "final_context_tokens": 9825,
             "emitted_savings_pct": 82.63,
             "context_savings_pct": 64.58,
-            "avg_latency_us": 15498.25,
+            "avg_latency_us": 13329.5,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2564,7 +2564,7 @@
             "final_context_tokens": 95964,
             "emitted_savings_pct": 8.82,
             "context_savings_pct": 6.46,
-            "avg_latency_us": 800.5,
+            "avg_latency_us": 621.63,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2664,7 +2664,7 @@
             "final_context_tokens": 12515,
             "emitted_savings_pct": 92.87,
             "context_savings_pct": 85.39,
-            "avg_latency_us": 29241.5,
+            "avg_latency_us": 28689,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2772,7 +2772,7 @@
             "final_context_tokens": 346787,
             "emitted_savings_pct": 5.74,
             "context_savings_pct": 4.13,
-            "avg_latency_us": 1246.25,
+            "avg_latency_us": 1332.13,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2872,7 +2872,7 @@
             "final_context_tokens": 18283,
             "emitted_savings_pct": 96.84,
             "context_savings_pct": 94.37,
-            "avg_latency_us": 66189.38,
+            "avg_latency_us": 62375.63,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -2980,7 +2980,7 @@
             "final_context_tokens": 1325016,
             "emitted_savings_pct": 3.96,
             "context_savings_pct": 2.72,
-            "avg_latency_us": 2197.22,
+            "avg_latency_us": 2235.19,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -3080,7 +3080,7 @@
             "final_context_tokens": 31355,
             "emitted_savings_pct": 98.42,
             "context_savings_pct": 97.66,
-            "avg_latency_us": 181003.06,
+            "avg_latency_us": 170583.44,
             "providers": [
               {
                 "provider": "Anthropic-Tier",
@@ -3190,7 +3190,7 @@
             "gemini_cost_usd": 0.037731
           }
         ],
-        "wall_time_ms": 238
+        "wall_time_ms": 216
       },
       {
         "name": "Go / go test (Live)",
@@ -3253,7 +3253,7 @@
             "gemini_cost_usd": 0.032203
           }
         ],
-        "wall_time_ms": 178
+        "wall_time_ms": 173
       },
       {
         "name": "TypeScript / tsc + Jest",
@@ -3379,7 +3379,7 @@
             "gemini_cost_usd": 0.030877
           }
         ],
-        "wall_time_ms": 150
+        "wall_time_ms": 147
       },
       {
         "name": "Polyglot Service (lint + test + diff)",
@@ -3442,7 +3442,7 @@
             "gemini_cost_usd": 0.041068
           }
         ],
-        "wall_time_ms": 260
+        "wall_time_ms": 234
       },
       {
         "name": "Long-Horizon 14-Turn Refactor",
@@ -3505,7 +3505,7 @@
             "gemini_cost_usd": 0.059388
           }
         ],
-        "wall_time_ms": 568
+        "wall_time_ms": 596
       }
     ],
     "summary": {
@@ -3575,8 +3575,9 @@
       }
     ],
     "flaky_stress_trajectories": 10,
-    "flaky_false_oscillations": 5,
-    "flaky_false_stagnations": 5
+    "flaky_false_oscillations": 0,
+    "flaky_false_stagnations": 0,
+    "flaky_advisories_raised": 5
   },
   "study4_fidelity": {
     "parsers": [
@@ -3628,15 +3629,70 @@
       {
         "parser": "generic",
         "expected_items": 2,
-        "extracted_items": 3,
+        "extracted_items": 2,
         "matched_items": 2,
-        "precision": 66.67,
+        "precision": 100,
         "recall": 100,
-        "f1": 80
+        "f1": 100
       }
     ],
     "drill_items_checked": 49,
     "drill_items_recovered": 49,
     "recoverability_pct": 100
+  },
+  "study5_policy_sensitivity": {
+    "seed": 20261226,
+    "policy_comparison": [
+      {
+        "agent": "Baseline (Raw Append-Only)",
+        "tasks": 30,
+        "mean_turns": 14.9,
+        "mean_emitted_tokens": 35626,
+        "mean_anthropic_cost_usd": 0.301612,
+        "thrash_turns_wasted": 261,
+        "budget_60k_completion_pct": 76.67
+      },
+      {
+        "agent": "NoEcho (Delta + Anti-Thrash)",
+        "tasks": 30,
+        "mean_turns": 10.73,
+        "mean_emitted_tokens": 4279.47,
+        "mean_anthropic_cost_usd": 0.062565,
+        "thrash_turns_wasted": 83,
+        "budget_60k_completion_pct": 100
+      }
+    ],
+    "tokenizer_sensitivity": [
+      {
+        "scale_factor": 0.85,
+        "emitted_savings_pct": 94.69,
+        "anthropic_cost_saved_pct": 90.34,
+        "history_trim_penalty_pct": 24.71
+      },
+      {
+        "scale_factor": 0.9,
+        "emitted_savings_pct": 94.69,
+        "anthropic_cost_saved_pct": 90.57,
+        "history_trim_penalty_pct": 24.33
+      },
+      {
+        "scale_factor": 1,
+        "emitted_savings_pct": 94.69,
+        "anthropic_cost_saved_pct": 90.96,
+        "history_trim_penalty_pct": 23.67
+      },
+      {
+        "scale_factor": 1.1,
+        "emitted_savings_pct": 94.69,
+        "anthropic_cost_saved_pct": 91.29,
+        "history_trim_penalty_pct": 23.13
+      },
+      {
+        "scale_factor": 1.15,
+        "emitted_savings_pct": 94.69,
+        "anthropic_cost_saved_pct": 91.43,
+        "history_trim_penalty_pct": 22.9
+      }
+    ]
   }
 }

@@ -1,10 +1,23 @@
 \begin{thebibliography}{10}
 
+\bibitem{anh2026pcrr}
+Lang Hong~Nguyet Anh and Ho~Viet~Duc Luong.
+\newblock Patch-conditioned regression recovery from partial success in coding
+  agents.
+\newblock {\em arXiv preprint arXiv:2612.41320 (Accepted at Findings of AAMAS
+  2027)}, 2026.
+
 \bibitem{fu2026cacheeng}
 Tianyu Fu, Ruoxi Wang, Zihan Min, Zhongqi Ren, Zhihao Li, Tengxuan Liu, Shengxu
   Mu, Hanling Zhang, and Yu~Wang.
 \newblock Cache engineering for agents.
 \newblock {\em arXiv preprint arXiv:2610.28577}, 2026.
+
+\bibitem{goel2026overedit}
+Aakash Goel, Benjamin Steenhoek, and Yu~Hu.
+\newblock How much do coding agents over-edit, and why? an empirical study of
+  unneeded edits in repository-level agent patches.
+\newblock {\em arXiv preprint arXiv:2611.34875}, 2026.
 
 \bibitem{hao2026far}
 Haoran Hao, Shahram~Najam Syed, Jeffrey Ichnowski, and Jeff Schneider.
@@ -25,6 +38,11 @@ Huiqiang Jiang, Qianhui Wu, Chin-Yew Lin, Yuqing Yang, and Lili Qiu.
   language models.
 \newblock In {\em Proceedings of the 2023 Conference on Empirical Methods in
   Natural Language Processing (EMNLP)}, pages 13358--13376, 2023.
+
+\bibitem{jiang2026procpilot}
+Zhonghao Jiang, Haoye Wang, Jiakun Liu, Meng Yan, David Lo, and Zhongxin Liu.
+\newblock Runtime intervention for reliable coding agents.
+\newblock {\em arXiv preprint arXiv:2612.32257 (Accepted at ICSE 2027)}, 2026.
 
 \bibitem{kwon2023vllm}
 Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,

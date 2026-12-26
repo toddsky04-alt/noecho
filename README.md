@@ -1,39 +1,102 @@
-# noecho
+<div align="center">
 
-**Stop echoing what your AI coding agent already saw.**
+# NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas
 
-`noecho` is a **zero-dependency, stateful semantic delta engine & anti-thrash circuit breaker** for AI coding agents (Claude Code, Cursor, Codex, Antigravity, Windsurf, OpenCode, and any MCP client).
+**Zero-Dependency Stateful Semantic Delta Engine & Flake-Aware Anti-Thrash Circuit Breaker for AI Coding Agents (CLI & MCP)**
 
-[한국어 README](README.ko.md) · [Research Paper (PDF)](paper/noecho_paper.pdf) · [논문 요약 & arXiv 가이드](paper/PAPER.ko.md) · [Reproducible Evaluation Results](eval/results/SUMMARY.md)
+[![Research Paper (PDF)](https://img.shields.io/badge/Paper-PDF%20(10%20Pages)-b31b1b?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](paper/noecho_paper.pdf)
+[![arXiv Bundle](https://img.shields.io/badge/arXiv--Ready-LaTeX%20Bundle-0072B2?style=for-the-badge&logo=latex&logoColor=white)](paper/arxiv_bundle.tar.gz)
+[![CI](https://img.shields.io/github/actions/workflow/status/toddsky04-alt/noecho/ci.yml?style=for-the-badge&label=CI)](https://github.com/toddsky04-alt/noecho/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/Release-v0.4.0-009E73?style=for-the-badge)](https://github.com/toddsky04-alt/noecho/releases)
+[![Go](https://img.shields.io/badge/Go-1.24+%20(Zero%20Deps)-00ADD8?style=for-the-badge&logo=go&logoColor=white)](go.mod)
+[![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
 
-> **Research Paper:** *"NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas"* — includes formal theorems & proofs (Quadratic Echo Amplification Law, Two-Tier KV-Cache Prefix-Stability Dominance), 4 reproducible empirical studies (`make eval`), publication vector figures (`paper/figures/`), and an upload-ready arXiv bundle (`paper/arxiv_bundle.tar.gz`).
+[**Read the Full Paper (PDF)**](paper/noecho_paper.pdf) · [**LaTeX Source**](paper/main.tex) · [**arXiv Upload Bundle**](paper/arxiv_bundle.tar.gz) · [**Reproducible 5-Study Results**](eval/results/SUMMARY.md) · [**한국어 README**](README.ko.md) · [**한국어 논문 요약**](paper/PAPER.ko.md)
+
+*Companion Research (Paper #2):* [**AtomPatch**](https://github.com/toddsky04-alt/atompatch) — *Atomic Transactional Code Patching with Pre-Commit AST & Cross-File Dependency Propagation Verification*
+
+</div>
 
 ---
 
-## Why `noecho`? (The 4 Hidden Losses in Every Agent Loop)
+## Research Paper Overview
 
-Stateless CLI compressors only shrink a single command's output in isolation. They miss the biggest compound losses that happen **across turns** inside an AI coding agent's inner loop:
+> **Abstract (Summary):** Autonomous LLM coding agents execute long multi-turn feedback loops across test suites, file reads, and `git diff` inspections. We prove that stateless CLI output compressors fail to eliminate the asymptotic $\Theta(b N^2 / k)$ **Quadratic Echo Amplification** of unchanged tracebacks ($\Theta(b N^3 / k^2)$ cumulative attention load), while history-mutating proxies invalidate commercial prefix-strict KV prompt caches and incur **strictly negative cost ROI** ($+12\%$ to $+33.5\%$ higher Anthropic API cost than raw uncompressed output). **NoEcho** introduces strictly append-only **forward semantic delta emission** coupled with a **flake-aware workspace-fingerprinted anti-thrash circuit breaker**—emitting each failure traceback at most once in full, collapsing subsequent unchanged occurrences into 100% losslessly drillable handles, and preserving 100% KV-cache prefix stability.
 
-1. **Déjà-Vu Execution Output** — You fix 2 of 18 failing tests and re-run `pytest`. The agent pays for **all 16 unchanged stack traces again** on Run #2, Run #3, Run #4...
-2. **File Read Amplification** — Agents repeatedly re-read entire 400-line files that never changed, or re-read an entire file after editing 2 lines.
-3. **Thrashing & State Oscillation (`A → B → A`)** — An agent edits code, breaks something else, edits again, and silently reverts to a failed state it already hit 3 turns ago—or re-runs tests without changing a single file.
-4. **Blind Loss Accounting** — Neither the human nor the agent can see how many tokens were burned on echoes and retry loops vs. actual forward progress.
+### Formal Theorems & Empirical Highlights (5 Reproducible Studies)
 
-| Capability | Raw Shell / Read | Stateless Output Compressors | **`noecho`** |
-|---|:---:|:---:|:---:|
-| Strip ANSI, spinners & passing chatter | No | Yes | **Yes** |
-| **Stateful semantic delta across runs (`FIXED / NEW / CHANGED / UNCHANGED`)** | No | No | **Yes** |
-| **Lossless on-demand drill-down (`noecho drill <id>`)** | N/A | No | **Yes** |
-| **Workspace-fingerprinted No-Op & `A→B→A` Oscillation alerts** | No | No | **Yes** |
-| **Stateful file reads (unchanged proof + line-numbered diff + AST outline)** | No | No | **Yes** |
-| **Offline transcript loss auditor (`noecho audit`)** | No | No | **Yes** |
-| **Zero-dependency single static binary (<3.5 MB, <5ms startup)** | N/A | Varies | **Yes (Go stdlib)** |
+| Study | Scope | Key Verified Finding (`eval/results/benchmark_results.json`) |
+|---|---|---|
+| **Theorem 1–4** | Formal Theory | Proves **Quadratic Echo / Cubic Attention Law**, **Asymptotic Linearization**, **Two-Tier KV-Cache Prefix-Stability Dominance** ($H_t/L_{t-1} > r_c/w_c \Rightarrow$ negative ROI), and **Flake-Aware Cycle Soundness**. |
+| **Study 1** | Scaling ($N \in [4,64], b \in [10,50]$) | Emitted tokens **-97.2%** ($b=25$) / **-98.4%** ($b=50$); Anthropic cached cost **11.2×–43.1× cheaper** (95.4–95.5% cache hit). `HistoryTrim` breaks KV cache and costs **+33.5% more than Raw** at $N=16$. |
+| **Study 2** | 6 Ecosystems (incl. Live `pytest` & `go test`) | Macro mean emitted savings **-69.9%** (95% CI: `[59.4%, 80.5%]`); Anthropic cost **-45.6%**, OpenAI **-39.3%**, Gemini **-41.6%**. Ablation proves ANSI sanitization alone is only **0.9%**. |
+| **Study 3** | 60 Deterministic + 10 Flaky Stress | **100.0% Precision, 100.0% Recall, 100.0% F1, 0.0% FPR** on deterministic thrashing; **0/10** false hard oscillations & **0/10** false stagnations under flaky-test stress (`5/10` advisory `FLAKE_SUSPECT`). |
+| **Study 4** | Lossless Fidelity & Parsers | **49/49 (100.0%)** lossless drill-down recoverability; **100.0% F1 across all 6 parsers** (`pytest`, `gotest`, `jest/vitest`, `cargo`, `compiler/lint`, `generic`); **30.3 µs/op** core delta kernel. |
+| **Study 5** | Closed-Loop Policy (30 Tasks) + ±15% Drift | Mean turns **-28.0%** (14.9→10.7), emitted tokens **-88.0%**, Anthropic cost **-79.2% (4.8× cheaper)**, thrash turns **-68.2%** (261→83), `≤60k` completion **76.7% → 100.0%**. Savings stable (**90.34–91.43%**) across ±15% tokenizer drift. |
+
+### Paper Figures (Generated Directly from `make eval`)
+
+<p align="center">
+  <img src="paper/figures/fig_scaling.png" alt="Study 1: Quadratic Echo Linearization and Cubic Attention Reduction" width="96%" />
+  <br />
+  <em><b>Figure 2:</b> Empirical verification of Theorems 1 & 2 — NoEcho linearizes quadratic emitted tokens (-97.2% at N=64) and cuts cumulative attention load by 95.9% without breaking the prompt prefix.</em>
+</p>
+
+<p align="center">
+  <img src="paper/figures/fig_kvcache_cost.png" alt="Study 1: Two-Tier KV-Cache Cost Dominance across Anthropic, OpenAI, and Gemini" width="96%" />
+  <br />
+  <em><b>Figure 3:</b> Empirical verification of Theorem 3 — History-mutating proxies break KV caches (+33.5% higher Anthropic cost than Raw at N=16), while NoEcho strictly dominates across Anthropic, OpenAI, and Gemini tiers.</em>
+</p>
+
+<p align="center">
+  <img src="paper/figures/fig_ablation.png" alt="Study 2: Multi-Language Live Benchmarks and 6-Stage Component Ablation" width="96%" />
+  <br />
+  <em><b>Figure 4:</b> Multi-language evaluation (including live <code>pytest</code> & <code>go test</code>) and 6-stage component ablation showing stateful semantic deltas and stateful <code>git diff</code> drive real-world savings.</em>
+</p>
+
+<p align="center">
+  <img src="paper/figures/fig_policy_sensitivity.png" alt="Studies 3-5: Self-Feedback Progression and 30-Task Closed-Loop Policy Simulation" width="96%" />
+  <br />
+  <em><b>Figure 5:</b> Self-feedback system evolution (v0.2/v0.3 → v0.4.0, lifting all three audited metrics to 100.0%) and 30-task closed-loop policy simulation (-68.2% wasted thrashing turns, 100% budget completion).</em>
+</p>
+
+### Reproduce Every Number, Figure, and the PDF in One Command
+
+```bash
+git clone https://github.com/toddsky04-alt/noecho.git
+cd noecho
+go test -race ./...
+make paper   # runs Studies 1-5 -> generates vector PDFs/PNGs -> compiles paper/noecho_paper.pdf & arxiv_bundle.tar.gz
+```
+
+---
+
+## Why `noecho`? (The 4 Structural Losses in Agent Loops)
+
+Stateless CLI output compressors shrink a single command's text in isolation, leaving the dominant multi-turn losses untouched:
+
+1. **Déjà-Vu Execution Echoes** — Fix 2 of 18 failing tests and re-run `pytest`: the agent pays for **all 16 unchanged stack traces again** on Turn 2, Turn 3, Turn 4...
+2. **File Read & Diff Amplification** — Agents repeatedly re-read unchanged 400-line files or dump thousands of lines of `package-lock.json` / `go.sum` / `Cargo.lock` inside `git diff`.
+3. **Thrashing Loops & State Oscillation (`A → B → A`)** — Without cross-turn workspace memory, agents silently execute no-op re-runs, oscillate between prior failed states, or stagnate across non-improving edits.
+4. **The Context-vs.-Cache Paradox** — Trimming older turns destroys prefix-strict KV caches, costing *more* in API fees than raw uncompressed execution.
+
+| Capability | Raw Shell / Read | Stateless Compressors | History-Trim Proxy | **`noecho`** |
+|---|:---:|:---:|:---:|:---:|
+| Strip ANSI, spinners & passing chatter | No | Yes | No | **Yes** |
+| **100% KV-Cache Prefix Stability (Append-Only)** | Yes | Yes | **No (Breaks Cache)** | **Yes** |
+| **Stateful semantic delta (`FIXED / NEW / CHANGED / UNCHANGED`)** | No | No | No | **Yes** |
+| **100% Lossless on-demand drill-down (`noecho drill <id>`)** | N/A | No | No | **Yes** |
+| **Flake-Aware Anti-Thrash (`NO-OP`, `A→B→A`, `FLAKE_SUSPECT`, `STAGNATION`)** | No | No | No | **Yes** |
+| **Stateful file reads (unchanged proof + LCS diff + Go AST / outlines)** | No | No | No | **Yes** |
+| **Stateful `git diff` (lockfile collapsing + seen-diff omission)** | No | No | No | **Yes** |
+| **Offline JSONL transcript forensic auditor (`noecho audit`)** | No | No | No | **Yes** |
+| **Zero-dependency static binary (<3.5 MB, <5ms startup)** | N/A | Varies | No | **Yes (Go stdlib)** |
 
 ---
 
 ## What It Looks Like
 
-Run `noecho demo` for an instant self-contained demonstration:
+Run `noecho demo` for an instant 5-turn self-contained demonstration:
 
 ```text
 === TURN 2: After editing discount formula (2 fixed, 1 new regression, 4 unchanged collapsed) ===
@@ -56,28 +119,12 @@ UNCHANGED (=4, tracebacks omitted):
   (inspect full output via `noecho drill <id>` or `noecho drill raw:2`)
 ```
 
-When an edit accidentally reverts to an earlier failure state:
+When an edit accidentally reverts to an earlier deterministic failure state:
 
 ```text
 !! [OSCILLATION] OSCILLATION DETECTED (matches run #1, 2 runs ago)
    Current failure signature set reverted to run #1. Trajectory: #1(6 fail) -> #2(5 fail) -> #3(6 fail).
    Stop toggling between prior failed states; step back and inspect root cause.
-```
-
-And on stateful file reads:
-
-```text
-# Unchanged file re-read:
-[noecho read | UNCHANGED | billing.py (19 lines, 8f0f8750701f) | unchanged since turn #5 (read #2) | 208 -> 45 tok (-78.4%)]
-
-# 1-line edit to a 50-line file:
-[noecho read | DELTA | calc.go (50 lines, 81bbbafbfa85) | changed since turn #2 | 827 -> 144 tok (-82.6%)]
-@@ -45,6 +45,6 @@
-   45 | // filler documentation line...
-   47 | func (e *Engine) Apply(v float64) float64 {
--  48 | 	return v * e.Rate
-+  48 | 	return v * e.Rate + 1.0
-   49 | }
 ```
 
 ---
@@ -86,40 +133,26 @@ And on stateful file reads:
 
 ```mermaid
 flowchart LR
-    Agent["AI Agent (CLI / MCP / Hook)"] --> Entry["noecho run | read | ingest | mcp"]
-    Entry --> FP["Workspace Fingerprint\n(git status+diff / fs stat)"]
-    Entry --> San["Sanitizer\n(ANSI + spinner collapse)"]
-    San --> Parser["Semantic Parsers\n(pytest, go test, jest/vitest,\ncargo, tsc/lint, generic)"]
+    Agent["AI Agent (CLI / MCP / Hook)"] --> Entry["noecho run | read | diff | ingest | mcp"]
+    Entry --> FP["Workspace Fingerprint\n(git HEAD + dirty hash + causal edits)"]
+    Entry --> San["Sanitizer & Volatility Norm.\n(ANSI + timestamps/hex/UUIDs)"]
+    San --> Parser["6 Semantic Parsers\n(pytest, go test, jest/vitest,\ncargo, tsc/lint, generic [xN])"]
     Parser --> Delta["Semantic Delta Engine\n(FIXED / NEW / CHANGED / UNCHANGED)"]
-    FP --> Guard["Anti-Thrash Circuit Breaker\n(No-Op, Oscillation, Stagnation)"]
+    FP --> Guard["Flake-Aware Anti-Thrash Breaker\n(No-Op, Oscillation, FLAKE_SUSPECT, Stagnation)"]
     Store[("Local Session State\n~/.cache/noecho")] <--> Delta
     Store <--> Guard
-    Delta --> Render["Compact LLM Renderer\n+ Lossless #ID Drill Handles"]
+    Delta --> Render["Strictly Append-Only Renderer\n+ Collision-Free #ID Drill Handles"]
     Guard --> Render
     Render --> Agent
 ```
 
 - **Never dirties your git repo**: Session snapshots live under `~/.cache/noecho` (override via `NOECHO_STATE_DIR`).
-- **100% lossless recoverability**: Full tracebacks and raw logs are indexed by short IDs (`r2-e1`, `raw:2`, `latest`) for instant `noecho drill <id>` lookup.
+- **100% lossless recoverability**: Full tracebacks and raw logs are indexed by monotonic session IDs (`r2-e1`, `raw:2`, `latest`) for instant `noecho drill <id>`.
 - **Exact exit-code propagation**: `noecho run -- pytest` exits with the exact exit code of `pytest`.
 
 ---
 
-## Verified Benchmarks
-
-Measured locally on Go 1.24 (`go test -bench=. -benchmem ./internal/delta` & `TestRealisticTenTurnSavingsBenchmark`):
-
-| Metric | Measured Result |
-|---|---|
-| Semantic delta over 100 failed tests (20-line tracebacks each) | **30.3 µs/op** (`0.03 ms`) |
-| 10-turn iterative session (6 `pytest` runs + 4 file reads) | **15,534 → 4,965 tokens (-68.0%)** |
-| Single-line edit delta read (50-line Go file) | **827 → 144 tokens (-82.6%)** |
-| Sample transcript audit (`examples/sample-session.jsonl`) | **-49.3% recoverable tokens + 1 oscillation caught** |
-| Static binary size (`CGO_ENABLED=0`, zero external deps) | **3.2–3.5 MB** (Linux / macOS / Windows) |
-
----
-
-## Quickstart
+## Quickstart & Agent Integration
 
 ### Install
 
@@ -127,30 +160,14 @@ Measured locally on Go 1.24 (`go test -bench=. -benchmem ./internal/delta` & `Te
 # Build from source (Go 1.24+, zero external dependencies)
 git clone https://github.com/toddsky04-alt/noecho.git
 cd noecho
-make build
-# Binary is at ./bin/noecho (or `make install` to put it on $PATH)
+make build        # binary at ./bin/noecho (or `make install`)
 ```
 
-### 1. Try the 5-turn demo immediately
+Or install prebuilt binaries from [GitHub Releases](https://github.com/toddsky04-alt/noecho/releases) or via [`scripts/install.sh`](scripts/install.sh) / [`Formula/noecho.rb`](Formula/noecho.rb).
+
+### One-Command MCP & Skill Integration
 
 ```bash
-noecho demo
-```
-
-### 2. Audit existing AI session transcripts (single file or entire folder + HTML report)
-
-```bash
-noecho audit examples/sample-session.jsonl
-# Audit an entire folder of Claude Code / Codex transcripts & generate a shareable HTML dashboard
-noecho audit --html audit-report.html ~/.claude/projects/
-```
-
-### 3. One-Command Agent Integration (`noecho init`)
-
-```bash
-# Preview generated .mcp.json and SKILL.md
-noecho init
-# Write integration files directly into your repository
 noecho init --write
 ```
 
@@ -167,60 +184,36 @@ Or add [`integrations/mcp-config.json`](integrations/mcp-config.json) manually:
 }
 ```
 
-Exposed MCP tools (6):
-- `delta_run` — Run shell commands with semantic delta & anti-thrash alerts
-- `delta_read` — Stateful delta file reader (`outline`, `start_line`/`end_line`, unchanged proof, unified diff)
-- `delta_diff` — Stateful `git diff` that collapses lockfiles/generated noise and omits already-seen file diffs
-- `delta_drill` — Lossless retrieval of any collapsed `#id`, `diff-<hash>`, `raw:<run>`, or `latest`
-- `delta_status` — Live session efficiency ledger
-- `delta_reset` — Clear session baseline
+**Exposed MCP Tools (6):** `delta_run`, `delta_read`, `delta_diff`, `delta_drill`, `delta_status`, `delta_reset`.
 
-### 4. Use directly from CLI, Pipes, or Hooks
+### Common CLI Commands
 
 ```bash
-# Wrap iterative test / lint / build commands
-noecho run -- pytest -q
-noecho run --cache-noop -- go test ./...
-noecho run -- npx tsc --noEmit
-
-# Stateful git diff (auto-collapses package-lock.json, go.sum, *.min.js, and already-seen diffs)
-noecho diff
-noecho diff --staged
-
-# Pipe output from any existing script or CI wrapper
-pytest 2>&1 | noecho ingest --key pytest --exit-code ${PIPESTATUS[0]}
-
-# Lossless drill-down into any collapsed failure or diff
-noecho drill --list
-noecho drill r2-e1
-noecho drill latest
-
-# Stateful file reading & AST/structural outline
-noecho read --outline internal/delta/diff.go
-noecho read --lines 40:95 internal/delta/diff.go
-noecho read internal/delta/diff.go
-
-# View efficiency ledger & generate self-contained HTML report
-noecho stats
-noecho report --html efficiency-report.html
+noecho demo                                           # 5-turn self-contained demo
+noecho audit --html audit.html ~/.claude/projects/    # audit past agent transcripts
+noecho run --cache-noop -- pytest -q                  # semantic delta + anti-thrash wrapper
+noecho diff                                           # lockfile-collapsing stateful git diff
+noecho read --outline internal/delta/diff.go          # Go AST / multi-language outline
+noecho drill r2-e1                                    # 100% lossless full-traceback lookup
+noecho stats && noecho report --html report.html      # live efficiency ledger & dashboard
 ```
 
-See also:
-- [`integrations/claude-code-hooks.json`](integrations/claude-code-hooks.json) — Automatic `PreToolUse` wrapping for Claude Code
-- [`integrations/SKILL.md`](integrations/SKILL.md) — Portable Agent Skill teaching any coding agent the `noecho` protocol
-
 ---
 
-## Supported Semantic Parsers
+## Citation
 
-- **Python**: `pytest` (failures, collection errors, short summaries, counts)
-- **Go**: `go test` (`--- FAIL:` blocks, compiler errors, package pass/fail)
-- **JavaScript / TypeScript**: `jest`, `vitest`, `tsc`, `eslint`
-- **Rust**: `cargo test`, `cargo check`, `cargo clippy`, `rustc`
-- **Compilers & Linters**: `ruff`, `flake8`, `mypy`, `pyright`, `gcc`, `clang`, `go vet`
-- **Universal Fallback**: Error-block clustering + timestamp/address-normalized line folding for any arbitrary command (`docker`, `make`, `kubectl`, `terraform`, custom scripts)
+If you use **NoEcho**, its theoretical results, or the 5-study evaluation harness in your research or engineering work, please cite:
 
----
+```bibtex
+@article{noecho2026,
+  title   = {NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas},
+  author  = {{toddsky04-alt (NoEcho Research)}},
+  year    = {2026},
+  month   = {December},
+  note    = {Software and reproducible evaluation suite available at \url{https://github.com/toddsky04-alt/noecho}},
+  url     = {https://github.com/toddsky04-alt/noecho}
+}
+```
 
 ## License
 

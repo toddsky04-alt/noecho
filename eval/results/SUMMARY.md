@@ -1,6 +1,6 @@
 # NoEcho Empirical Benchmark Summary
 
-Generated: `2026-12-26T20:45:02Z` (go version go1.24.3 linux/amd64)
+Generated: `2026-12-26T21:09:31Z` (go version go1.24.3 linux/amd64)
 
 ## Study 1: Scaling & Two-Tier KV-Cache Cost (b=25 lines/traceback)
 
@@ -40,7 +40,7 @@ Generated: `2026-12-26T20:45:02Z` (go version go1.24.3 linux/amd64)
 
 Macro Mean Savings: **69.9%** (95% CI: [59.4%, 80.5%]), Cumulative Context Saved: **37.7%**, Anthropic Cached Cost Saved: **45.6%**
 
-## Study 3: Anti-Thrash Circuit Breaker (60 Labeled Trajectories)
+## Study 3: Anti-Thrash Circuit Breaker (60 Deterministic + 10 Flaky Stress)
 
 | Detector | TP | FP | TN | FN | Precision | Recall | F1 | FPR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -49,6 +49,21 @@ Macro Mean Savings: **69.9%** (95% CI: [59.4%, 80.5%]), Cumulative Context Saved
 | Lyapunov Stagnation | 10 | 0 | 50 | 0 | 100.0% | 100.0% | 100.0% | 0.0% |
 | Overall Any-Thrash | 40 | 0 | 20 | 0 | 100.0% | 100.0% | 100.0% | 0.0% |
 
+Flaky-Test Stress (10 trajectories): false oscillations = **0/10**, false stagnations = **0/10**, advisory `FLAKE_SUSPECT` raised = **5/10**
+
 ## Study 4: Lossless Recoverability & Parser Fidelity
 
 - Lossless drill-down recoverability: **49 / 49 (100.0%)**
+- Parser `pytest`: P=100.0%, R=100.0%, F1=100.0%
+- Parser `gotest`: P=100.0%, R=100.0%, F1=100.0%
+- Parser `jest/vitest`: P=100.0%, R=100.0%, F1=100.0%
+- Parser `cargo`: P=100.0%, R=100.0%, F1=100.0%
+- Parser `compiler/lint`: P=100.0%, R=100.0%, F1=100.0%
+- Parser `generic`: P=100.0%, R=100.0%, F1=100.0%
+
+## Study 5: Closed-Loop Policy Simulation (30 Tasks) & Tokenizer Sensitivity
+
+| Agent | Mean Turns | Mean Emitted Tok | Mean Anth. USD | Wasted Thrash Turns | <=60k Completion |
+|---|---:|---:|---:|---:|---:|
+| Baseline (Raw Append-Only) | 14.90 | 35626 | $0.3016 | 261 | **76.7%** |
+| NoEcho (Delta + Anti-Thrash) | 10.73 | 4279 | $0.0626 | 83 | **100.0%** |

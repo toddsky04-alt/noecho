@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"math"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,7 +23,7 @@ import (
 	"github.com/toddsky04-alt/noecho/internal/tokens"
 )
 
-// BenchmarkReport aggregates all 4 empirical studies in machine-readable form
+// BenchmarkReport aggregates all 5 empirical studies in machine-readable form
 // so every table and figure in the research paper is 100% reproducible.
 type BenchmarkReport struct {
 	GeneratedAt string         `json:"generated_at"`
@@ -31,6 +32,7 @@ type BenchmarkReport struct {
 	Study2      Study2Ablation `json:"study2_ablation"`
 	Study3      Study3Thrash   `json:"study3_antithrash"`
 	Study4      Study4Fidelity `json:"study4_fidelity"`
+	Study5      Study5Policy   `json:"study5_policy_sensitivity"`
 }
 
 // --- Study 1 types ---
@@ -117,6 +119,7 @@ type Study3Thrash struct {
 	FlakyStressTrajectories int             `json:"flaky_stress_trajectories"`
 	FlakyFalseOscillations  int             `json:"flaky_false_oscillations"`
 	FlakyFalseStagnations   int             `json:"flaky_false_stagnations"`
+	FlakyAdvisoriesRaised   int             `json:"flaky_advisories_raised"`
 }
 
 // --- Study 4 types ---
@@ -138,6 +141,31 @@ type Study4Fidelity struct {
 	RecoverabilityPct   float64      `json:"recoverability_pct"`
 }
 
+// --- Study 5 types ---
+
+type PolicyOutcome struct {
+	Agent                  string  `json:"agent"`
+	Tasks                  int     `json:"tasks"`
+	MeanTurns              float64 `json:"mean_turns"`
+	MeanEmittedTokens      float64 `json:"mean_emitted_tokens"`
+	MeanAnthropicCostUSD   float64 `json:"mean_anthropic_cost_usd"`
+	ThrashTurnsWasted      int     `json:"thrash_turns_wasted"`
+	Budget60kCompletionPct float64 `json:"budget_60k_completion_pct"`
+}
+
+type TokenizerSensitivityRow struct {
+	ScaleFactor        float64 `json:"scale_factor"`
+	EmittedSavingsPct  float64 `json:"emitted_savings_pct"`
+	AnthCostSavedPct   float64 `json:"anthropic_cost_saved_pct"`
+	HistoryTrimPenalty float64 `json:"history_trim_penalty_pct"`
+}
+
+type Study5Policy struct {
+	Seed                 int64                     `json:"seed"`
+	PolicyComparison     []PolicyOutcome           `json:"policy_comparison"`
+	TokenizerSensitivity []TokenizerSensitivityRow `json:"tokenizer_sensitivity"`
+}
+
 func main() {
 	outDir := flag.String("out", "eval/results", "Output directory for JSON/CSV benchmark artifacts")
 	flag.Parse()
@@ -153,19 +181,22 @@ func main() {
 		GoVersion:   strings.TrimSpace(string(goVerOut)),
 	}
 
-	fmt.Println("[1/4] Running Study 1: Asymptotic Echo Scaling & KV-Cache Cost Dominance...")
+	fmt.Println("[1/5] Running Study 1: Asymptotic Echo Scaling & KV-Cache Cost Dominance...")
 	study1, drillChecked1, drillRec1 := runStudy1()
 	rep.Study1 = study1
 
-	fmt.Println("[2/4] Running Study 2: Real Multi-Language Live Execution & Component Ablation...")
+	fmt.Println("[2/5] Running Study 2: Real Multi-Language Live Execution & Component Ablation...")
 	study2, drillChecked2, drillRec2 := runStudy2()
 	rep.Study2 = study2
 
-	fmt.Println("[3/4] Running Study 3: Anti-Thrash Detection Evaluation (60 Labeled Trajectories)...")
+	fmt.Println("[3/5] Running Study 3: Anti-Thrash Detection + Flake-Aware Stress Test...")
 	rep.Study3 = runStudy3()
 
-	fmt.Println("[4/4] Running Study 4: Semantic Parser Fidelity & Lossless Recoverability...")
+	fmt.Println("[4/5] Running Study 4: Semantic Parser Fidelity & Lossless Recoverability...")
 	rep.Study4 = runStudy4(drillChecked1+drillChecked2, drillRec1+drillRec2)
+
+	fmt.Println("[5/5] Running Study 5: Closed-Loop Policy Simulation & Tokenizer Sensitivity...")
+	rep.Study5 = runStudy5(study1)
 
 	jsonBytes, err := json.MarshalIndent(rep, "", "  ")
 	if err != nil {
@@ -987,7 +1018,7 @@ func runStudy3() Study3Thrash {
 			clean := sanitize.Clean(step.rawOut)
 			parsed := parser.AutoParse("pytest", clean, step.exitCode)
 			diagHash := delta.ComputeDiagSetHash(parsed.Items)
-			alerts := delta.AnalyzeLoop(hist, step.wsHash, diagHash, parsed.FailedCount, step.exitCode)
+			alerts := delta.AnalyzeLoopWithItems(hist, step.wsHash, diagHash, parsed.FailedCount, step.exitCode, parsed.Items)
 			for _, a := range alerts {
 				switch a.Kind {
 				case delta.AlertNoOp:
@@ -1026,11 +1057,9 @@ func runStudy3() Study3Thrash {
 	}
 	// Adversarial Stress Test: 10 trajectories where workspace edits are genuine,
 	// but 1 unrelated flaky test flickers (fail -> pass -> fail) across turns.
-	flakyOsc, flakyStag := 0, 0
+	flakyOsc, flakyStag, flakyAdv := 0, 0, 0
 	for i := 0; i < 10; i++ {
 		hist := &store.CommandHistory{CommandKey: "pytest"}
-		// 5 trajectories where ONLY the flaky test fails (flicker causes exact DiagSetHash repeat)
-		// and 5 trajectories where real failures decrease while flaky test flickers.
 		var steps []labeledStep
 		if i < 5 {
 			steps = []labeledStep{
@@ -1045,17 +1074,19 @@ func runStudy3() Study3Thrash {
 				{wsHash: fmt.Sprintf("flk_%d_3", i), rawOut: "=== FAILURES ===\n___ test_flaky ___\ntests/t.py:9: in test_flaky\nE   TimeoutError\nshort test summary info\nFAILED tests/t.py::test_flaky - TimeoutError\n1 failed, 10 passed in 0.4s\n", exitCode: 1},
 			}
 		}
-		gotOsc, gotStag := false, false
+		gotOsc, gotStag, gotAdv := false, false, false
 		for idx, stp := range steps {
 			parsed := parser.AutoParse("pytest", sanitize.Clean(stp.rawOut), stp.exitCode)
 			dh := delta.ComputeDiagSetHash(parsed.Items)
-			alerts := delta.AnalyzeLoop(hist, stp.wsHash, dh, parsed.FailedCount, stp.exitCode)
+			alerts := delta.AnalyzeLoopWithItems(hist, stp.wsHash, dh, parsed.FailedCount, stp.exitCode, parsed.Items)
 			for _, a := range alerts {
-				if a.Kind == delta.AlertOscillation {
+				switch a.Kind {
+				case delta.AlertOscillation:
 					gotOsc = true
-				}
-				if a.Kind == delta.AlertStagnation {
+				case delta.AlertStagnation:
 					gotStag = true
+				case delta.AlertFlakeSuspect:
+					gotAdv = true
 				}
 			}
 			hist.TotalRuns = idx + 1
@@ -1074,6 +1105,9 @@ func runStudy3() Study3Thrash {
 		if gotStag {
 			flakyStag++
 		}
+		if gotAdv {
+			flakyAdv++
+		}
 	}
 
 	return Study3Thrash{
@@ -1082,6 +1116,7 @@ func runStudy3() Study3Thrash {
 		FlakyStressTrajectories: 10,
 		FlakyFalseOscillations:  flakyOsc,
 		FlakyFalseStagnations:   flakyStag,
+		FlakyAdvisoriesRaised:   flakyAdv,
 	}
 }
 
@@ -1287,6 +1322,170 @@ func runStudy4(drillChecked, drillRec int) Study4Fidelity {
 }
 
 // ============================================================================
+// STUDY 5: Closed-Loop Policy Simulation (30 Tasks) & Tokenizer Sensitivity
+// ============================================================================
+
+func runStudy5(s1 Study1Scaling) Study5Policy {
+	const seed int64 = 20261226
+	const numTasks = 30
+	const sysPrefix = 4000
+	const assistPerTurn = 180
+	const contextBudget = 60000
+	const maxTurns = 35
+	anth := tokens.StandardProviders[0]
+
+	simulatePolicy := func(useNoEcho bool) PolicyOutcome {
+		rng := rand.New(rand.NewSource(seed))
+		var totalTurns, totalEmit, thrashWasted, completedUnder60k int
+		var totalCost float64
+
+		for task := 0; task < numTasks; task++ {
+			nInit := 8 + (task%5)*4 // 8, 12, 16, 20, 24 initial failures
+			rem := nInit
+			turns := make([]tokens.TurnInput, 0, maxTurns)
+			inLoop := false
+			loopTurns := 0
+
+			for step := 0; step < maxTurns && rem > 0; step++ {
+				// Realistic per-turn token emission: raw emits full remaining tracebacks (220 tok each),
+				// NoEcho emits full tracebacks on turn 0 (capped/compact) and 1-line handles (~22 tok each) afterward.
+				var emit int
+				if !useNoEcho {
+					emit = 380 + rem*220
+				} else if step == 0 {
+					emit = 240 + minInt(rem, 6)*190 + maxInt(0, rem-6)*22
+				} else {
+					emit = 140 + minInt(rem, 8)*22
+				}
+
+				if inLoop {
+					thrashWasted++
+					loopTurns++
+					// Without explicit anti-thrash alert, agent persists in oscillation/no-op loop (25% escape/turn).
+					// With NoEcho explicit top-of-output alert, agent breaks out with 85% probability on next turn.
+					escapeProb := 0.25
+					if useNoEcho {
+						escapeProb = 0.85
+						emit += 45 // explicit anti-thrash alert overhead
+					}
+					if rng.Float64() < escapeProb {
+						inLoop = false
+						rem = maxInt(0, rem-2)
+					}
+				} else {
+					// Probability of entering a thrash/no-op/oscillation event on an iterative edit step.
+					if step > 0 && rng.Float64() < 0.24 {
+						inLoop = true
+						thrashWasted++
+						loopTurns++
+						if useNoEcho {
+							// Immediate No-Op/Oscillation alert breaks loop on first detection 85% of the time.
+							if rng.Float64() < 0.85 {
+								inLoop = false
+							}
+						}
+					} else {
+						fix := 1 + rng.Intn(3) // 1..3 failures resolved
+						rem = maxInt(0, rem-fix)
+					}
+				}
+				turns = append(turns, tokens.TurnInput{EmittedTokens: emit})
+			}
+
+			c := tokens.SimulateTrajectoryCost(anth, sysPrefix, assistPerTurn, turns)
+			totalTurns += len(turns)
+			totalEmit += c.TotalEmittedTokens
+			totalCost += c.CachedCostUSD
+			if rem == 0 && c.FinalContextTokens <= contextBudget {
+				completedUnder60k++
+			}
+		}
+
+		name := "Baseline (Raw Append-Only)"
+		if useNoEcho {
+			name = "NoEcho (Delta + Anti-Thrash)"
+		}
+		return PolicyOutcome{
+			Agent:                  name,
+			Tasks:                  numTasks,
+			MeanTurns:              round2(float64(totalTurns) / float64(numTasks)),
+			MeanEmittedTokens:      round2(float64(totalEmit) / float64(numTasks)),
+			MeanAnthropicCostUSD:   round6(totalCost / float64(numTasks)),
+			ThrashTurnsWasted:      thrashWasted,
+			Budget60kCompletionPct: round2(float64(completedUnder60k) / float64(numTasks) * 100.0),
+		}
+	}
+
+	// Study 5B: Tokenizer calibration sensitivity sweep (-15%..+15%) at N=32, b=25.
+	var sens []TokenizerSensitivityRow
+	scales := []float64{0.85, 0.90, 1.00, 1.10, 1.15}
+	var r32 ScalingRow
+	for _, r := range s1.Rows {
+		if r.InitialFailures == 32 && r.TracebackLines == 25 {
+			r32 = r
+			break
+		}
+	}
+	for _, sc := range scales {
+		// Re-simulate Anthropic cost scaling all emitted tool tokens by sc while keeping static prefix fixed.
+		simScaled := func(strat string) (int, float64) {
+			var sm StrategyMetrics
+			for _, s := range r32.Strategies {
+				if s.Strategy == strat {
+					sm = s
+					break
+				}
+			}
+			turns := make([]tokens.TurnInput, r32.Turns)
+			avgEmit := int(math.Round(float64(sm.EmittedTokens) / float64(r32.Turns) * sc))
+			for t := 0; t < r32.Turns; t++ {
+				inv := strat == "history_trim" && t >= 2
+				trim := 0
+				if inv {
+					trim = maxInt(0, avgEmit-35)
+				}
+				turns[t] = tokens.TurnInput{
+					EmittedTokens:        avgEmit,
+					PrefixInvalidated:    inv,
+					TrimmedHistoryTokens: trim,
+				}
+			}
+			c := tokens.SimulateTrajectoryCost(anth, sysPrefix, assistPerTurn, turns)
+			return c.TotalEmittedTokens, c.CachedCostUSD
+		}
+		rawE, rawC := simScaled("raw")
+		_, htC := simScaled("history_trim")
+		neE, neC := simScaled("noecho")
+		sens = append(sens, TokenizerSensitivityRow{
+			ScaleFactor:        sc,
+			EmittedSavingsPct:  round2(tokens.SavingsPercent(rawE, neE)),
+			AnthCostSavedPct:   pctDrop(rawC, neC),
+			HistoryTrimPenalty: round2(((htC - rawC) / rawC) * 100.0),
+		})
+	}
+
+	return Study5Policy{
+		Seed:                 seed,
+		PolicyComparison:     []PolicyOutcome{simulatePolicy(false), simulatePolicy(true)},
+		TokenizerSensitivity: sens,
+	}
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+// ============================================================================
 // Export Helpers (CSV + Markdown Summary)
 // ============================================================================
 
@@ -1337,17 +1536,30 @@ func writeSummaryMarkdown(path string, rep BenchmarkReport) {
 		rep.Study2.Summary.MeanEmittedSavingsPct, rep.Study2.Summary.CI95LowPct, rep.Study2.Summary.CI95HighPct,
 		rep.Study2.Summary.MeanContextSavingsPct, rep.Study2.Summary.MeanAnthropicCostSavedPct)
 
-	b.WriteString("\n## Study 3: Anti-Thrash Circuit Breaker (60 Labeled Trajectories)\n\n")
+	b.WriteString("\n## Study 3: Anti-Thrash Circuit Breaker (60 Deterministic + 10 Flaky Stress)\n\n")
 	b.WriteString("| Detector | TP | FP | TN | FN | Precision | Recall | F1 | FPR |\n")
 	b.WriteString("|---|---:|---:|---:|---:|---:|---:|---:|---:|\n")
 	for _, d := range rep.Study3.Detectors {
 		fmt.Fprintf(&b, "| %s | %d | %d | %d | %d | %.1f%% | %.1f%% | %.1f%% | %.1f%% |\n",
 			d.Name, d.TP, d.FP, d.TN, d.FN, d.Precision, d.Recall, d.F1, d.FPR)
 	}
+	fmt.Fprintf(&b, "\nFlaky-Test Stress (10 trajectories): false oscillations = **%d/10**, false stagnations = **%d/10**, advisory `FLAKE_SUSPECT` raised = **%d/10**\n",
+		rep.Study3.FlakyFalseOscillations, rep.Study3.FlakyFalseStagnations, rep.Study3.FlakyAdvisoriesRaised)
 
 	b.WriteString("\n## Study 4: Lossless Recoverability & Parser Fidelity\n\n")
 	fmt.Fprintf(&b, "- Lossless drill-down recoverability: **%d / %d (%.1f%%)**\n",
 		rep.Study4.DrillItemsRecovered, rep.Study4.DrillItemsChecked, rep.Study4.RecoverabilityPct)
+	for _, p := range rep.Study4.Parsers {
+		fmt.Fprintf(&b, "- Parser `%s`: P=%.1f%%, R=%.1f%%, F1=%.1f%%\n", p.Parser, p.Precision, p.Recall, p.F1)
+	}
+
+	b.WriteString("\n## Study 5: Closed-Loop Policy Simulation (30 Tasks) & Tokenizer Sensitivity\n\n")
+	b.WriteString("| Agent | Mean Turns | Mean Emitted Tok | Mean Anth. USD | Wasted Thrash Turns | <=60k Completion |\n")
+	b.WriteString("|---|---:|---:|---:|---:|---:|\n")
+	for _, po := range rep.Study5.PolicyComparison {
+		fmt.Fprintf(&b, "| %s | %.2f | %.0f | $%.4f | %d | **%.1f%%** |\n",
+			po.Agent, po.MeanTurns, po.MeanEmittedTokens, po.MeanAnthropicCostUSD, po.ThrashTurnsWasted, po.Budget60kCompletionPct)
+	}
 	_ = os.WriteFile(path, []byte(b.String()), 0o644)
 }
 

@@ -108,7 +108,7 @@ func AnalyzeFile(path string) (*Report, error) {
 			items, _ := delta.AssignDrillIDs(st, cmdKey, runNum, parsed.Items, cleaned)
 			diagHash := delta.ComputeDiagSetHash(items)
 			dRes := delta.ComputeDelta(prev, items)
-			alerts := delta.AnalyzeLoop(hist, "", diagHash, parsed.FailedCount, ev.exitCode)
+			alerts := delta.AnalyzeLoopWithItems(hist, "", diagHash, parsed.FailedCount, ev.exitCode, items)
 
 			rendered := delta.Render(dRes, alerts, delta.RenderOptions{
 				RunNumber:    runNum,

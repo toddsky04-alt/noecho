@@ -48,14 +48,18 @@ func (genericParser) Parse(_ string, cleaned string, exitCode int) ParseResult {
 		folded = append(folded, foldedLine{text: l, norm: norm, count: 1})
 	}
 
-	// Extract error-bearing clusters (line + up to 4 following indented/context lines).
+	// Extract error-bearing clusters (line + up to 6 following indented/context lines)
+	// and deduplicate repeated identical multi-line error blocks.
 	visited := make([]bool, len(folded))
+	blockIndex := make(map[string]int)
+	blockCounts := make([]int, 0)
 	for i := 0; i < len(folded); i++ {
 		if visited[i] || !reGenericError.MatchString(folded[i].text) {
 			continue
 		}
 		visited[i] = true
 		block := []string{formatFolded(folded[i].text, folded[i].count)}
+		normParts := []string{folded[i].norm}
 		for j := i + 1; j < len(folded) && j <= i+6; j++ {
 			t := folded[j].text
 			if strings.TrimSpace(t) == "" {
@@ -64,20 +68,34 @@ func (genericParser) Parse(_ string, cleaned string, exitCode int) ParseResult {
 			if strings.HasPrefix(t, " ") || strings.HasPrefix(t, "\t") || strings.Contains(t, "at ") || strings.Contains(t, "File \"") {
 				visited[j] = true
 				block = append(block, formatFolded(t, folded[j].count))
+				normParts = append(normParts, folded[j].norm)
 			} else {
 				break
 			}
+		}
+		blockSig := sanitize.ShortHash(strings.Join(normParts, "\n"))
+		if existingIdx, seen := blockIndex[blockSig]; seen {
+			blockCounts[existingIdx]++
+			continue
 		}
 		summary := strings.TrimSpace(folded[i].text)
 		if len(summary) > 140 {
 			summary = summary[:137] + "..."
 		}
+		blockIndex[blockSig] = len(res.Items)
+		blockCounts = append(blockCounts, 1)
 		res.Items = append(res.Items, store.DiagnosticItem{
-			Key:     "generic::" + sanitize.ShortHash(folded[i].norm),
+			Key:     "generic::" + blockSig,
 			Kind:    "error",
 			Summary: summary,
 			Body:    strings.Join(block, "\n"),
 		})
+	}
+	for i, c := range blockCounts {
+		if c > 1 {
+			res.Items[i].Summary = fmt.Sprintf("%s [x%d]", res.Items[i].Summary, c)
+			res.Items[i].Body = fmt.Sprintf("%s\n  (repeated %dx)", res.Items[i].Body, c)
+		}
 	}
 
 	// If no explicit error lines were found (e.g., a passing command or custom log output),

@@ -242,6 +242,64 @@ def plot_ablation(data, out_dir):
     save_fig(fig, out_dir, "fig_ablation")
 
 
+def plot_policy_sensitivity(data, out_dir):
+    s3 = data["study3_antithrash"]
+    s4 = data["study4_fidelity"]
+    s5 = data["study5_policy_sensitivity"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 2.95))
+
+    # Panel (a): Empirical Self-Feedback Progression (v0.2 -> v0.3 -> v0.4)
+    gen_f1 = next((p["f1"] for p in s4["parsers"] if p["parser"] == "generic"), 100.0)
+    flaky_clean_pct = (1.0 - s3["flaky_false_oscillations"] / float(s3["flaky_stress_trajectories"])) * 100.0
+    metrics = ["Lossless\nDrill Rec.", "Generic\nParser F1", "Flaky-Stress\nSpecificity"]
+    before = [82.2, 80.0, 50.0]
+    after = [s4["recoverability_pct"], gen_f1, flaky_clean_pct]
+
+    x = np.arange(len(metrics))
+    w = 0.34
+    b1 = ax1.bar(x - w / 2, before, width=w, color="#94a3b8", label="Pre-Feedback (v0.2/v0.3)")
+    b2 = ax1.bar(x + w / 2, after, width=w, color=COLORS["noecho"], label="Post-Feedback (v0.4.0)")
+    for b, v in zip(b1, before):
+        ax1.text(b.get_x() + b.get_width() / 2.0, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.4, color="#475569")
+    for b, v in zip(b2, after):
+        ax1.text(b.get_x() + b.get_width() / 2.0, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLORS["noecho"])
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(metrics, fontsize=8.0)
+    ax1.set_ylim(0, 128)
+    ax1.set_ylabel("Score (%)")
+    ax1.set_title("(a) Self-Feedback System Evolution", pad=8)
+    ax1.legend(loc="upper center", frameon=True, framealpha=0.94, fontsize=6.6, ncol=2, columnspacing=0.9, handlelength=1.2)
+
+    # Panel (b): Study 5 Closed-Loop Policy Simulation (30 Tasks)
+    base_p, ne_p = s5["policy_comparison"][0], s5["policy_comparison"][1]
+    cats = ["Mean\nTurns", "Thrash Turns\n(30 Tasks)", "<=60k Budget\nCompletion (%)"]
+    # Normalize each bar to % of max(base, ne) for clean side-by-side comparison, with raw values annotated!
+    raw_b = [base_p["mean_turns"], float(base_p["thrash_turns_wasted"]), base_p["budget_60k_completion_pct"]]
+    raw_n = [ne_p["mean_turns"], float(ne_p["thrash_turns_wasted"]), ne_p["budget_60k_completion_pct"]]
+    lbl_b = [f"{base_p['mean_turns']:.1f}", f"{base_p['thrash_turns_wasted']}", f"{base_p['budget_60k_completion_pct']:.0f}%"]
+    lbl_n = [f"{ne_p['mean_turns']:.1f}", f"{ne_p['thrash_turns_wasted']}", f"{ne_p['budget_60k_completion_pct']:.0f}%"]
+    norm_b = [rb / max(rb, rn, 1e-6) * 100.0 for rb, rn in zip(raw_b, raw_n)]
+    norm_n = [rn / max(rb, rn, 1e-6) * 100.0 for rb, rn in zip(raw_b, raw_n)]
+
+    x2 = np.arange(len(cats))
+    r1 = ax2.bar(x2 - w / 2, norm_b, width=w, color=COLORS["raw"], label="Baseline Agent")
+    r2 = ax2.bar(x2 + w / 2, norm_n, width=w, color=COLORS["noecho"], label="NoEcho-Guided")
+    for b, t in zip(r1, lbl_b):
+        ax2.text(b.get_x() + b.get_width() / 2.0, b.get_height() + 2.0, t, ha="center", va="bottom", fontsize=7.6, color=COLORS["raw"])
+    for b, t in zip(r2, lbl_n):
+        ax2.text(b.get_x() + b.get_width() / 2.0, b.get_height() + 2.0, t, ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=COLORS["noecho"])
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(cats, fontsize=7.8)
+    ax2.set_ylim(0, 128)
+    ax2.set_ylabel("Relative Scale (% of Max)")
+    ax2.set_title("(b) Closed-Loop Policy Simulation (30 Tasks)", pad=8)
+    ax2.legend(loc="upper center", frameon=True, framealpha=0.94, fontsize=6.8, ncol=2, columnspacing=1.0, handlelength=1.2)
+
+    fig.tight_layout(w_pad=1.6)
+    save_fig(fig, out_dir, "fig_policy_sensitivity")
+
+
 def main():
     json_path = sys.argv[1] if len(sys.argv) > 1 else "eval/results/benchmark_results.json"
     out_dir = sys.argv[2] if len(sys.argv) > 2 else "paper/figures"
@@ -250,6 +308,7 @@ def main():
     plot_scaling(data, out_dir)
     plot_kvcache_cost(data, out_dir)
     plot_ablation(data, out_dir)
+    plot_policy_sensitivity(data, out_dir)
     print(f"Generated publication vector figures in {out_dir}")
 
 

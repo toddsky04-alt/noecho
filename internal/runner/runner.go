@@ -260,7 +260,7 @@ func (e *Engine) process(st *store.SessionState, wsHash string, opts IngestOptio
 	items, rawDrillID := delta.AssignDrillIDs(st, opts.CommandKey, runNum, parsed.Items, cleaned)
 	diagHash := delta.ComputeDiagSetHash(items)
 	dRes := delta.ComputeDelta(prev, items)
-	alerts := delta.AnalyzeLoop(hist, wsHash, diagHash, parsed.FailedCount, opts.ExitCode)
+	alerts := delta.AnalyzeLoopWithItems(hist, wsHash, diagHash, parsed.FailedCount, opts.ExitCode, items)
 	changedFiles := DirtyWorkspaceFiles(opts.Workspace)
 	metrics := delta.ComputeMetrics(prev, items, dRes, changedFiles)
 

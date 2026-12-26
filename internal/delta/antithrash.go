@@ -2,6 +2,7 @@ package delta
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/toddsky04-alt/noecho/internal/store"
@@ -13,6 +14,7 @@ type AlertKind string
 const (
 	AlertNoOp            AlertKind = "noop"
 	AlertOscillation     AlertKind = "oscillation"
+	AlertFlakeSuspect    AlertKind = "flake_suspect"
 	AlertStagnation      AlertKind = "stagnation"
 	AlertRegressionSpike AlertKind = "regression_spike"
 )
@@ -25,14 +27,49 @@ type Alert struct {
 	Matched int // Referenced earlier run number, if applicable
 }
 
-// AnalyzeLoop inspects command history and current state to detect dead repeats,
-// state ping-pong oscillations (A -> B -> A), stagnation streaks, and regression spikes.
+var reTransientError = regexp.MustCompile(`(?i)\b(timeouterror|timed out|deadline exceeded|econnreset|econnrefused|connection reset|connection refused|temporary failure|rate limit|503 service|deadlock|flaky)\b`)
+
+// IsTransientDiagnostic returns true when a diagnostic exhibits non-deterministic
+// infrastructure/timeout flake markers rather than deterministic code assertion failures.
+func IsTransientDiagnostic(it store.DiagnosticItem) bool {
+	return reTransientError.MatchString(it.Summary) || reTransientError.MatchString(it.Body)
+}
+
+func allTransient(items []store.DiagnosticItem) bool {
+	if len(items) == 0 {
+		return false
+	}
+	for _, it := range items {
+		if !IsTransientDiagnostic(it) {
+			return false
+		}
+	}
+	return true
+}
+
+// AnalyzeLoop inspects command history and current state (without item-level flake metadata).
+// Prefer AnalyzeLoopWithItems when parsed diagnostics are available.
 func AnalyzeLoop(
 	history *store.CommandHistory,
 	workspaceHash string,
 	diagSetHash string,
 	failedCount int,
 	exitCode int,
+) []Alert {
+	return AnalyzeLoopWithItems(history, workspaceHash, diagSetHash, failedCount, exitCode, nil)
+}
+
+// AnalyzeLoopWithItems inspects command history and current diagnostics to detect dead repeats,
+// workspace-corroborated or deterministic state oscillations (A -> B -> A), advisory flaky-test
+// flickers (downgraded from hard oscillation when workspace genuinely changed and only transient
+// diagnostics recur), Lyapunov stagnation streaks, and regression spikes.
+func AnalyzeLoopWithItems(
+	history *store.CommandHistory,
+	workspaceHash string,
+	diagSetHash string,
+	failedCount int,
+	exitCode int,
+	curItems []store.DiagnosticItem,
 ) []Alert {
 	if history == nil || len(history.Runs) == 0 {
 		return nil
@@ -52,38 +89,58 @@ func AnalyzeLoop(
 		})
 	}
 
-	// 2. STATE OSCILLATION (A -> B -> A): Current failure set or workspace matches a run BEFORE prev.
+	// 2. STATE OSCILLATION (A -> B -> A) vs ADVISORY FLAKE SUSPECT.
 	if len(history.Runs) >= 2 && (exitCode != 0 || failedCount > 0) {
 		for i := len(history.Runs) - 2; i >= 0; i-- {
 			r := history.Runs[i]
 			diagMatch := diagSetHash != "clean" && r.DiagSetHash == diagSetHash && prev.DiagSetHash != diagSetHash
 			wsMatch := workspaceHash != "" && r.WorkspaceHash == workspaceHash && prev.WorkspaceHash != workspaceHash
-			if diagMatch || wsMatch {
-				reason := "failure signature set"
-				if wsMatch && !diagMatch {
-					reason = "workspace state"
-				} else if wsMatch && diagMatch {
-					reason = "both workspace state and failure set"
-				}
+			if !diagMatch && !wsMatch {
+				continue
+			}
+
+			// Flake-aware guard: if workspace genuinely changed (no wsMatch) and the repeating
+			// failure set consists solely of transient/timeout diagnostics, downgrade to advisory
+			// FLAKE_SUSPECT instead of triggering a hard OSCILLATION alert.
+			if !wsMatch && diagMatch && workspaceHash != "" && allTransient(curItems) {
 				traj := formatTrajectory(history.Runs[i:], curRunNum, failedCount)
 				alerts = append(alerts, Alert{
-					Kind:    AlertOscillation,
-					Title:   fmt.Sprintf("OSCILLATION DETECTED (matches run #%d, %d runs ago)", r.RunNumber, curRunNum-r.RunNumber),
-					Detail:  fmt.Sprintf("Current %s reverted to run #%d. Trajectory: %s. Stop toggling between prior failed states; step back and inspect root cause.", reason, r.RunNumber, traj),
+					Kind:    AlertFlakeSuspect,
+					Title:   fmt.Sprintf("POSSIBLE FLAKY TEST (transient signature matches run #%d despite code changes)", r.RunNumber),
+					Detail:  fmt.Sprintf("Workspace changed since run #%d, but transient diagnostic(s) recurred (%s). Verify test determinism or isolate flaky test before reverting code.", r.RunNumber, traj),
 					Matched: r.RunNumber,
 				})
 				break
 			}
+
+			reason := "failure signature set"
+			if wsMatch && !diagMatch {
+				reason = "workspace state"
+			} else if wsMatch && diagMatch {
+				reason = "both workspace state and failure set"
+			}
+			traj := formatTrajectory(history.Runs[i:], curRunNum, failedCount)
+			alerts = append(alerts, Alert{
+				Kind:    AlertOscillation,
+				Title:   fmt.Sprintf("OSCILLATION DETECTED (matches run #%d, %d runs ago)", r.RunNumber, curRunNum-r.RunNumber),
+				Detail:  fmt.Sprintf("Current %s reverted to run #%d. Trajectory: %s. Stop toggling between prior failed states; step back and inspect root cause.", reason, r.RunNumber, traj),
+				Matched: r.RunNumber,
+			})
+			break
 		}
 	}
 
-	// 3. STAGNATION: 3+ consecutive failing runs (including current) without reducing failure count.
-	if (exitCode != 0 || failedCount > 0) && len(history.Runs) >= 2 {
+	// 3. LYAPUNOV STAGNATION: 3+ consecutive failing runs without reducing failure count,
+	// excluding trajectories whose current residual failure is purely transient flake noise.
+	if (exitCode != 0 || failedCount > 0) && len(history.Runs) >= 2 && !allTransient(curItems) {
 		streak := 1
 		minFail := failedCount
 		for i := len(history.Runs) - 1; i >= 0; i-- {
 			r := history.Runs[i]
 			if r.ExitCode == 0 && r.FailedCount == 0 {
+				break
+			}
+			if allTransient(r.Items) {
 				break
 			}
 			if r.FailedCount <= minFail {
