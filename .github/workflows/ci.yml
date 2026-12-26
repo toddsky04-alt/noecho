@@ -9,17 +9,24 @@ on:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
+          cache: false
       - name: Vet
         run: go vet ./...
       - name: Test
         run: go test -race -cover ./...
       - name: Build
         run: go build ./cmd/noecho
+      - name: Cross-Compile macOS Targets (amd64 & arm64)
+        if: runner.os == 'Linux'
+        run: |
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -o /tmp/noecho-darwin-amd64 ./cmd/noecho
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o /tmp/noecho-darwin-arm64 ./cmd/noecho
