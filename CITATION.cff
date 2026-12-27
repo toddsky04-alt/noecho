@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas"
+message: "If you use NoEcho, its theoretical results, or the 5-study evaluation benchmark in your research, please cite the paper below."
+type: software
+authors:
+  - name: "toddsky04-alt (NoEcho Research)"
+version: "0.4.0"
+date-released: "2026-12-26"
+license: MIT
+repository-code: "https://github.com/toddsky04-alt/noecho"
+url: "https://github.com/toddsky04-alt/noecho/blob/main/paper/noecho_paper.pdf"
+abstract: >-
+  Autonomous LLM coding agents execute long multi-turn feedback loops that suffer
+  quadratic echo amplification of unchanged diagnostics and KV-cache invalidation
+  under history-mutating proxies. NoEcho is a zero-dependency, strictly append-only
+  stateful semantic delta engine and flake-aware anti-thrash circuit breaker that
+  linearizes traceback token growth, preserves 100% prompt-cache prefix stability,
+  and achieves 100.0% lossless drill-down recoverability.
+keywords:
+  - ai-agents
+  - coding-agent
+  - prompt-caching
+  - kv-cache
+  - token-optimization
+  - semantic-delta
+  - mcp
+  - llm-efficiency
+preferred-citation:
+  type: article
+  title: "NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas"
+  authors:
+    - name: "toddsky04-alt (NoEcho Research)"
+  year: 2026
+  month: 12
+  url: "https://github.com/toddsky04-alt/noecho/blob/main/paper/noecho_paper.pdf"
