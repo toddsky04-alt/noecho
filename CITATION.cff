@@ -3,7 +3,10 @@ title: "NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in 
 message: "If you use NoEcho, its theoretical results, or the 5-study evaluation benchmark in your research, please cite the paper below."
 type: software
 authors:
-  - name: "toddsky04-alt (NoEcho Research)"
+  - family-names: "Park"
+    given-names: "Ju Won"
+    affiliation: "Independent Researcher"
+    email: "toddsky04@gmail.com"
 version: "0.4.0"
 date-released: "2026-12-26"
 license: MIT
@@ -29,7 +32,10 @@ preferred-citation:
   type: article
   title: "NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas"
   authors:
-    - name: "toddsky04-alt (NoEcho Research)"
+    - family-names: "Park"
+      given-names: "Ju Won"
+      affiliation: "Independent Researcher"
+      email: "toddsky04@gmail.com"
   year: 2026
   month: 12
   url: "https://github.com/toddsky04-alt/noecho/blob/main/paper/noecho_paper.pdf"

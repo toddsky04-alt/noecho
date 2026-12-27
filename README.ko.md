@@ -68,9 +68,9 @@ make paper
 ## 인용 (BibTeX)
 
 ```bibtex
-@article{noecho2026,
+@article{park2026noecho,
   title   = {NoEcho: Eliminating Quadratic Echo Amplification and Thrashing Loops in Coding Agents via Append-Only Semantic Deltas},
-  author  = {{toddsky04-alt (NoEcho Research)}},
+  author  = {Park, Ju Won},
   year    = {2026},
   month   = {December},
   note    = {Software and reproducible evaluation suite available at \url{https://github.com/toddsky04-alt/noecho}},
